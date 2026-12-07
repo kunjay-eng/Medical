@@ -520,7 +520,8 @@ document.getElementById('cancelBtn').onclick = () => {
 // เรียก Gemini แบบ streaming (SSE) — รู้ทันทีว่า AI เริ่มตอบแล้ว (ขั้นตอนที่ 3) และไม่ต้องรอจนจบทั้งก้อนก่อนเห็นความคืบหน้า
 // ============================================================
 // ลำดับโมเดล (เหมือนเดิม) — ถ้า Google ออกรุ่นใหม่ แก้/เพิ่มชื่อในลิสต์นี้ได้เลย
-const MODEL_CANDIDATES = ['gemini-flash-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+// แก้ v1.161: เอา gemini-2.5-flash-lite ออก (Google ปิดรับผู้ใช้ใหม่ → ตอบ 404 "no longer available to new users") แล้วใช้ 3.5-flash-lite / 3.5-flash เป็นตัวสำรอง
+const MODEL_CANDIDATES = ['gemini-flash-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 const FIRST_BYTE_MS_PRIMARY = 30000;  // โมเดลแรก: ไม่ตอบใน 30 วินาที → สลับโมเดลสำรอง
 const FIRST_BYTE_MS_BACKUP  = 40000;  // โมเดลสำรอง: ให้เวลาเพิ่มอีกนิด
 const IDLE_MS = 25000;                // เริ่มตอบแล้วแต่เงียบเกิน 25 วินาที → ถือว่าค้าง
@@ -531,6 +532,27 @@ const TOTAL_CAP_MS = 100000;          // เพดานรวมทุกโม
 // (ถ้ารุ่นไหนตอบ 400 เรื่อง thinking จะลองแบบถัดไปทันที แล้วจำผลไว้ใช้ครั้งต่อไป)
 const THINK_VARIANTS = [{ thinkingBudget: 0 }, { thinkingLevel: 'minimal' }, null];
 const thinkChoice = {}; // model -> index ใน THINK_VARIANTS ที่ใช้ได้
+
+// เพิ่ม v1.161: ดึงข้อความ error จาก JSON ของ Google ให้อ่านง่าย (เดิมตัดดิบ 200 ตัวอักษรแรก เห็นเป็น { \"error\": { ... )
+function apiMsg_(body){
+  try{ const j = JSON.parse(body); if (j && j.error && j.error.message) return String(j.error.message).replace(/\s+/g, ' ').trim().slice(0, 220); }catch(_){}
+  return String(body || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+}
+// เพิ่ม v1.161: อธิบายสาเหตุที่โมเดลหนึ่ง ๆ ใช้ไม่ได้ (ใช้ทั้งแจ้งผู้ใช้และสรุปตอนล้มทุกโมเดล)
+function whyFailed_(e){
+  if (!e) return 'ไม่ทราบสาเหตุ';
+  if (e.kind === 'http'){
+    if (e.status === 404) return 'โมเดลนี้ถูกปิด/ไม่เปิดให้ใช้ (404)';
+    if (e.status === 429) return 'โควต้าฟรีเต็มหรือเรียกถี่เกินไป (429)';
+    if (e.status >= 500) return 'เซิร์ฟเวอร์ Google ขัดข้อง (' + e.status + ')';
+    return 'HTTP ' + e.status + ': ' + apiMsg_(e.body);
+  }
+  if (e.kind === 'timeout') return 'ไม่ตอบภายในเวลาที่กำหนด';
+  if (e.kind === 'empty') return 'AI ไม่ส่งข้อมูลกลับมา';
+  if (e.kind === 'blocked') return 'AI ปฏิเสธการอ่าน (' + (e.reason || 'blocked') + ')';
+  if (e.kind === 'network') return 'เชื่อมต่อไม่ได้';
+  return e.message || 'ไม่ทราบสาเหตุ';
+}
 
 function mkErr_(kind, extra){ return Object.assign(new Error(kind), { kind }, extra || {}); }
 
@@ -606,6 +628,7 @@ async function streamOnce_(model, thinkIdx, parts, schema, apiKey, run, firstByt
 
 async function readWithFallback_(parts, schema, apiKey, run){
   let lastErr = null;
+  const attempts = []; // แก้ v1.161: เก็บสาเหตุของทุกโมเดล (เดิมเหลือแค่โมเดลสุดท้าย ทำให้มองไม่เห็นว่าตัวแรก ๆ พังเพราะอะไร)
   outer:
   for (let mi = 0; mi < MODEL_CANDIDATES.length; mi++){
     const model = MODEL_CANDIDATES[mi];
@@ -628,27 +651,36 @@ async function readWithFallback_(parts, schema, apiKey, run){
             throw new Error('API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน — ตรวจสอบคีย์ที่ aistudio.google.com/apikey แล้วใส่ใหม่');
           }
           // รุ่นนี้ไม่รับพารามิเตอร์ thinking แบบที่ส่งไป → ลองแบบถัดไปกับโมเดลเดิม
-          if (e.status === 400 && /thinking/i.test(e.body) && thinkIdx < THINK_VARIANTS.length - 1){ thinkIdx++; continue; }
-          lastErr = new Error(`[${model}] API error ${e.status}: ${(e.body || '').slice(0, 200)}`);
-          lastErr.kind = 'http';
+          // แก้ v1.161: เดิมต้องมีคำว่า "thinking" ในข้อความ error — บางรุ่นตอบแค่ "Budget 0 is invalid"/"thinking_level" จึงหลุดไปโมเดลถัดไปทันที
+          if (e.status === 400 && /think|budget/i.test(e.body) && thinkIdx < THINK_VARIANTS.length - 1){ thinkIdx++; continue; }
           break; // 404/429/5xx ฯลฯ → โมเดลถัดไป
         }
         if (e.kind === 'network'){
           // เน็ตสะดุด → ลองซ้ำโมเดลเดิม 1 ครั้ง; ซ้ำอีก = โมเดลอื่นก็เจอเหมือนกัน หยุดเลย
           if (netTries < 1){ netTries++; run.notice = '📶 เครือข่ายสะดุด กำลังลองส่งใหม่…'; continue; }
+          attempts.push({ model, e });
           break outer;
         }
         break; // timeout / empty / blocked → โมเดลถัดไป
       }
     }
+    attempts.push({ model, e: lastErr });
     if (mi < MODEL_CANDIDATES.length - 1){
       const next = MODEL_CANDIDATES[mi + 1];
-      const why = lastErr && lastErr.kind === 'timeout' ? 'ไม่ตอบภายในเวลาที่กำหนด' : 'ใช้งานไม่ได้ชั่วคราว';
-      run.notice = `🔁 โมเดล ${model} ${why} — สลับไปใช้ ${next} แล้ว`;
+      run.notice = `🔁 โมเดล ${model}: ${whyFailed_(lastErr)} — สลับไปใช้ ${next} แล้ว`;
       setStep_(1, 'active', run.notice);
     }
   }
-  throw lastErr || new Error('ไม่สามารถเรียกโมเดลใดได้เลย');
+  // สรุปสาเหตุของทุกโมเดลที่ลอง
+  const err = lastErr || new Error('ไม่สามารถเรียกโมเดลใดได้เลย');
+  const allTimeout = attempts.length > 0 && attempts.every(a => a.e && a.e.kind === 'timeout');
+  if (attempts.length && !allTimeout && !(lastErr && lastErr.kind === 'network')){
+    const out = new Error('ลองครบทุกโมเดลแล้วแต่ไม่สำเร็จ:\n' + attempts.map(a => `• ${a.model}: ${whyFailed_(a.e)}`).join('\n'));
+    out.kind = 'http-all';
+    out.hasQuota = attempts.some(a => a.e && a.e.status === 429);
+    throw out;
+  }
+  throw err;
 }
 
 // ============================================================
@@ -762,7 +794,10 @@ document.getElementById('readBtn').onclick = async () => {
       else if (k === 'blocked') msg = 'AI ปฏิเสธการอ่านรูปนี้ (' + (err.reason || 'blocked') + ') ลองถ่ายรูปใหม่';
       else if (k === 'empty') msg = 'AI ไม่ได้ส่งข้อมูลกลับมา ลองใหม่อีกครั้ง';
       else msg = (err && err.message) || String(err);
-      setInfo_('❌ ' + msg + '\nลองตรวจสอบ API Key หรือรูปภาพ แล้วกด "อ่านด้วย AI" อีกครั้ง', 'err');
+      // แก้ v1.161: ข้อความท้ายเดิมบอกให้ "ตรวจสอบ API Key หรือรูปภาพ" ทุกกรณี ทั้งที่สาเหตุอาจเป็นเรื่องโมเดล/โควต้า
+      let tip = 'ลองตรวจสอบ API Key หรือรูปภาพ แล้วกด "อ่านด้วย AI" อีกครั้ง';
+      if (k === 'http-all') tip = err.hasQuota ? 'โควต้าฟรีอาจเต็ม — รอสักครู่แล้วกด "อ่านด้วย AI" อีกครั้ง' : 'ถ้าโมเดลถูกปิด ให้แก้ชื่อใน MODEL_CANDIDATES ของ ocr-reader.html ให้เป็นรุ่นล่าสุด แล้วอัปโหลดใหม่';
+      setInfo_('❌ ' + msg + '\n' + tip, 'err');
     }
   } finally{
     btn.disabled = false;
