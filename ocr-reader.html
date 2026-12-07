@@ -634,7 +634,7 @@ async function readWithFallback_(parts, schema, apiKey, run){
     const model = MODEL_CANDIDATES[mi];
     const firstByteMs = mi === 0 ? FIRST_BYTE_MS_PRIMARY : FIRST_BYTE_MS_BACKUP;
     let thinkIdx = thinkChoice[model] || 0;
-    let netTries = 0;
+    let netTries = 0, srvTries = 0;
     for (;;){
       if (run.cancelled) throw mkErr_('cancel');
       if (Date.now() - run.start > TOTAL_CAP_MS){ lastErr = lastErr || mkErr_('timeout'); break outer; }
@@ -652,7 +652,16 @@ async function readWithFallback_(parts, schema, apiKey, run){
           }
           // รุ่นนี้ไม่รับพารามิเตอร์ thinking แบบที่ส่งไป → ลองแบบถัดไปกับโมเดลเดิม
           // แก้ v1.161: เดิมต้องมีคำว่า "thinking" ในข้อความ error — บางรุ่นตอบแค่ "Budget 0 is invalid"/"thinking_level" จึงหลุดไปโมเดลถัดไปทันที
-          if (e.status === 400 && /think|budget/i.test(e.body) && thinkIdx < THINK_VARIANTS.length - 1){ thinkIdx++; continue; }
+          // แก้ v1.162: 400 "Request contains an invalid argument" (ไม่บอกว่าผิดตรงไหน) ที่ gemini-3.5-flash-lite เกิดจาก thinkingConfig ที่ไม่รองรับ → ลองแบบถัดไปทุกครั้งที่เจอ 400
+          if (e.status === 400 && thinkIdx < THINK_VARIANTS.length - 1){ thinkIdx++; continue; }
+          // เพิ่ม v1.162: 500/502/503/504 (เซิร์ฟเวอร์ Google ไม่ว่างชั่วคราว) → รอ แล้วลองโมเดลเดิมซ้ำสูงสุด 2 ครั้ง ก่อนสลับโมเดล
+          if ([500, 502, 503, 504].includes(e.status) && srvTries < 2){
+            srvTries++;
+            run.notice = `⏳ ${model}: เซิร์ฟเวอร์ Google ไม่ว่าง (${e.status}) — รอสักครู่แล้วลองใหม่ (${srvTries}/2)`;
+            setStep_(1, 'active', run.notice);
+            await new Promise(r => setTimeout(r, 2500 * srvTries));
+            continue;
+          }
           break; // 404/429/5xx ฯลฯ → โมเดลถัดไป
         }
         if (e.kind === 'network'){
@@ -678,6 +687,7 @@ async function readWithFallback_(parts, schema, apiKey, run){
     const out = new Error('ลองครบทุกโมเดลแล้วแต่ไม่สำเร็จ:\n' + attempts.map(a => `• ${a.model}: ${whyFailed_(a.e)}`).join('\n'));
     out.kind = 'http-all';
     out.hasQuota = attempts.some(a => a.e && a.e.status === 429);
+    out.busy = attempts.some(a => a.e && [500, 502, 503, 504].includes(a.e.status));
     throw out;
   }
   throw err;
@@ -796,7 +806,8 @@ document.getElementById('readBtn').onclick = async () => {
       else msg = (err && err.message) || String(err);
       // แก้ v1.161: ข้อความท้ายเดิมบอกให้ "ตรวจสอบ API Key หรือรูปภาพ" ทุกกรณี ทั้งที่สาเหตุอาจเป็นเรื่องโมเดล/โควต้า
       let tip = 'ลองตรวจสอบ API Key หรือรูปภาพ แล้วกด "อ่านด้วย AI" อีกครั้ง';
-      if (k === 'http-all') tip = err.hasQuota ? 'โควต้าฟรีอาจเต็ม — รอสักครู่แล้วกด "อ่านด้วย AI" อีกครั้ง' : 'ถ้าโมเดลถูกปิด ให้แก้ชื่อใน MODEL_CANDIDATES ของ ocr-reader.html ให้เป็นรุ่นล่าสุด แล้วอัปโหลดใหม่';
+      if (k === 'http-all' && err.busy) tip = 'เซิร์ฟเวอร์ Google กำลังคนใช้งานหนาแน่น — รอ 1-2 นาทีแล้วกด "อ่านด้วย AI" อีกครั้ง (ไม่เกี่ยวกับ API Key/รูปของคุณ)';
+      else if (k === 'http-all') tip = err.hasQuota ? 'โควต้าฟรีอาจเต็ม — รอสักครู่แล้วกด "อ่านด้วย AI" อีกครั้ง' : 'ถ้าโมเดลถูกปิด ให้แก้ชื่อใน MODEL_CANDIDATES ของ ocr-reader.html ให้เป็นรุ่นล่าสุด แล้วอัปโหลดใหม่';
       setInfo_('❌ ' + msg + '\n' + tip, 'err');
     }
   } finally{
