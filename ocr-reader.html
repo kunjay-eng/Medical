@@ -337,43 +337,72 @@ function fileToBase64(file){
 // แก้ v1.143: ย่อรูปก่อนส่ง (รูปกล้องมือถือใหญ่ 3-10 MB อัปโหลดช้า/หลุด = "Failed to fetch")
 // แก้ v1.146: ใช้ createImageBitmap (ถอดรหัส/หมุนรูปตาม EXIF เร็วกว่า Image()), ด้านยาวสุด 1280px, ถ้าเป็น JPEG เล็กอยู่แล้ว
 // และไม่ต้องย่อ จะใช้ไฟล์เดิม (ไม่บีบซ้ำให้ใหญ่ขึ้น) — ถ้าย่อไม่ได้ (เช่น HEIC บางเครื่อง) ใช้ไฟล์ต้นฉบับแทน
-async function compressImage_(file){
-  let tmpUrl = null;
+// แก้ v1.164: รูปบัตรนัดจากมือถือถูกย่อเหลือ ~8 KB (= กระดาษเปล่าสีขาว) → AI เห็นรูปว่างจึงอ่านอะไรไม่ได้ ตอบกลับมาแค่ 72 ตัวอักษร
+// สาเหตุที่เป็นไปได้: createImageBitmap/drawImage บางเครื่อง (รูปใหญ่/EXIF) วาดลง canvas ไม่ติดโดยไม่แจ้ง error
+// → ตรวจว่า canvas ที่ได้ \"ว่างเปล่า\" หรือไม่ (ช่วงความสว่างของพิกเซลแคบผิดปกติ) ถ้าว่างให้ลองวิธีถอดรหัสถัดไป
+// (createImageBitmap แบบธรรมดา → Image()) และถ้าทุกวิธีว่างให้ส่งไฟล์ต้นฉบับแทน (ไม่ส่งรูปว่างให้ AI อีก)
+function isBlankCanvas_(canvas){
   try{
-    let src = null, w = 0, h = 0;
-    if (window.createImageBitmap){
-      try{ src = await createImageBitmap(file, { imageOrientation: 'from-image' }); w = src.width; h = src.height; }
-      catch(_){ src = null; }
+    const sm = document.createElement('canvas'); sm.width = 48; sm.height = 48;
+    const c = sm.getContext('2d', { willReadFrequently: true });
+    c.drawImage(canvas, 0, 0, 48, 48);
+    const d = c.getImageData(0, 0, 48, 48).data;
+    let mn = 255, mx = 0;
+    for (let i = 0; i < d.length; i += 4){
+      const l = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      if (l < mn) mn = l; if (l > mx) mx = l;
     }
-    if (!src){
-      tmpUrl = URL.createObjectURL(file);
-      src = await new Promise((resolve, reject) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = () => reject(new Error('decode'));
-        im.src = tmpUrl;
-      });
-      w = src.naturalWidth; h = src.naturalHeight;
-    }
-    const scale = Math.min(1, IMG_MAX_SIDE / Math.max(w, h));
-    const cw = Math.round(w * scale), ch = Math.round(h * scale);
-    const canvas = document.createElement('canvas');
-    canvas.width = cw; canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(src, 0, 0, cw, ch);
-    if (src.close) src.close();
-    const b64 = canvas.toDataURL('image/jpeg', IMG_QUALITY).split(',')[1];
-    const size = Math.round(b64.length * 3 / 4);
-    if (scale === 1 && file.type === 'image/jpeg' && file.size <= size){
-      return { mime: 'image/jpeg', b64: await fileToBase64(file), size: file.size };
-    }
-    return { mime: 'image/jpeg', b64, size };
-  } catch(e){
-    return { mime: file.type || 'image/jpeg', b64: await fileToBase64(file), size: file.size };
-  } finally{
-    if (tmpUrl) URL.revokeObjectURL(tmpUrl);
+    return (mx - mn) < 10;
+  } catch(_){ return false; } // ตรวจไม่ได้ = ถือว่าไม่ว่าง (ไม่ขัดขวางการทำงานเดิม)
+}
+async function decodeImage_(file, mode){
+  if (mode === 'bitmap-exif' || mode === 'bitmap'){
+    if (!window.createImageBitmap) throw new Error('no bitmap');
+    const src = mode === 'bitmap-exif' ? await createImageBitmap(file, { imageOrientation: 'from-image' }) : await createImageBitmap(file);
+    return { src, w: src.width, h: src.height, tmpUrl: null };
   }
+  const tmpUrl = URL.createObjectURL(file);
+  try{
+    const src = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('decode'));
+      im.src = tmpUrl;
+    });
+    return { src, w: src.naturalWidth, h: src.naturalHeight, tmpUrl };
+  } catch(e){ URL.revokeObjectURL(tmpUrl); throw e; }
+}
+async function compressImage_(file){
+  const modes = ['bitmap-exif', 'image', 'bitmap'];
+  for (const mode of modes){
+    let dec = null;
+    try{
+      dec = await decodeImage_(file, mode);
+      const { src, w, h } = dec;
+      if (!w || !h) continue;
+      const scale = Math.min(1, IMG_MAX_SIDE / Math.max(w, h));
+      const cw = Math.round(w * scale), ch = Math.round(h * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(src, 0, 0, cw, ch);
+      if (isBlankCanvas_(canvas)) continue; // วาดไม่ติด → ลองวิธีถัดไป
+      const b64 = canvas.toDataURL('image/jpeg', IMG_QUALITY).split(',')[1];
+      const size = Math.round(b64.length * 3 / 4);
+      // ไฟล์ต้นฉบับใหญ่มากแต่ผลลัพธ์เล็กผิดปกติ (< 15 KB) = น่าสงสัยว่ารูปว่าง → ลองวิธีถัดไป
+      if (file.size > 400 * 1024 && size < 15 * 1024) continue;
+      if (scale === 1 && file.type === 'image/jpeg' && file.size <= size){
+        return { mime: 'image/jpeg', b64: await fileToBase64(file), size: file.size };
+      }
+      return { mime: 'image/jpeg', b64, size };
+    } catch(e){ /* ลองวิธีถัดไป */ }
+    finally{
+      if (dec){ if (dec.src && dec.src.close) dec.src.close(); if (dec.tmpUrl) URL.revokeObjectURL(dec.tmpUrl); }
+    }
+  }
+  // ทุกวิธีย่อไม่ได้/ได้รูปว่าง → ส่งไฟล์ต้นฉบับ (ใหญ่กว่า แต่ AI ได้เห็นรูปจริง)
+  return { mime: file.type || 'image/jpeg', b64: await fileToBase64(file), size: file.size };
 }
 
 function setStatus(html){
@@ -626,11 +655,11 @@ async function streamOnce_(model, thinkIdx, parts, schema, apiKey, run, firstByt
   }
 }
 
-async function readWithFallback_(parts, schema, apiKey, run){
+async function readWithFallback_(parts, schema, apiKey, run, startIdx){
   let lastErr = null;
   const attempts = []; // แก้ v1.161: เก็บสาเหตุของทุกโมเดล (เดิมเหลือแค่โมเดลสุดท้าย ทำให้มองไม่เห็นว่าตัวแรก ๆ พังเพราะอะไร)
   outer:
-  for (let mi = 0; mi < MODEL_CANDIDATES.length; mi++){
+  for (let mi = startIdx || 0; mi < MODEL_CANDIDATES.length; mi++){
     const model = MODEL_CANDIDATES[mi];
     const firstByteMs = mi === 0 ? FIRST_BYTE_MS_PRIMARY : FIRST_BYTE_MS_BACKUP;
     let thinkIdx = thinkChoice[model] || 0;
@@ -766,15 +795,27 @@ document.getElementById('readBtn').onclick = async () => {
 
     // ขั้นที่ 2-3: ส่งให้ AI และรับผลแบบ stream (สถานะอัปเดตในฟังก์ชันนี้)
     setStep_(1, 'active', 'กำลังเชื่อมต่อ…');
-    const { text, model } = await readWithFallback_(parts, schema, apiKey, run);
-    setStep_(2, 'done', `ได้รับข้อมูลครบ ${text.length} ตัวอักษร`);
-
-    // ขั้นที่ 4: ตรวจผลลัพธ์
-    setStep_(3, 'active', 'กำลังตรวจรูปแบบวันที่/เวลา และช่องที่จำเป็น…');
-    setInfo_('กำลังตรวจผลลัพธ์…');
-    let parsed;
-    try{ parsed = parseModelJson_(text); }
-    catch(_){ throw new Error('AI ตอบกลับมาในรูปแบบที่อ่านไม่ได้ ลองใหม่อีกครั้ง (หรือถ่ายรูปให้ชัดขึ้น)'); }
+    // เพิ่ม v1.164: ถ้าโมเดลตอบสำเร็จแต่ "ว่างเปล่า" (บัตรนัดที่ไม่มีทั้งโรงพยาบาล/วันที่/เวลา — มักเกิดกับโมเดล lite) → ลองโมเดลถัดไปอัตโนมัติ
+    let text, model, parsed, startIdx = 0;
+    for (;;){
+      ({ text, model } = await readWithFallback_(parts, schema, apiKey, run, startIdx));
+      setStep_(2, 'done', `ได้รับข้อมูลครบ ${text.length} ตัวอักษร`);
+      // ขั้นที่ 4: ตรวจผลลัพธ์
+      setStep_(3, 'active', 'กำลังตรวจรูปแบบวันที่/เวลา และช่องที่จำเป็น…');
+      setInfo_('กำลังตรวจผลลัพธ์…');
+      try{ parsed = parseModelJson_(text); }
+      catch(_){ throw new Error('AI ตอบกลับมาในรูปแบบที่อ่านไม่ได้ ลองใหม่อีกครั้ง (หรือถ่ายรูปให้ชัดขึ้น)'); }
+      const emptyAppt = docType !== 'medicine' && !parsed.hospital && !parsed.appointment_date && !parsed.appointment_time;
+      const nextIdx = MODEL_CANDIDATES.indexOf(model) + 1;
+      if (emptyAppt && nextIdx > 0 && nextIdx < MODEL_CANDIDATES.length){
+        startIdx = nextIdx;
+        run.notice = `🔁 โมเดล ${model} อ่านไม่เจอข้อมูลสำคัญเลย — ลองใช้ ${MODEL_CANDIDATES[nextIdx]} แทน`;
+        setStep_(1, 'active', run.notice);
+        setStep_(2, 'pending', ''); setStep_(3, 'pending', '');
+        continue;
+      }
+      break;
+    }
     const warns = validateParsed_(parsed);
     setStep_(3, 'done', warns.length ? `พบ ${warns.length} จุดที่ควรตรวจสอบ` : 'ผ่านการตรวจเบื้องต้น');
 
