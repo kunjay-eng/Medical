@@ -1,0 +1,1893 @@
+<style>
+/* ============================================================
+   THEME v2 — "Smart & Calming Health"
+   (แทนที่ธีม Soft Healthcare / Cute Medical เดิมตาม docs/06-ui-design.md
+   ด้วยธีมใหม่ตามบรีฟที่ผู้ใช้ให้มา — ดู docs/18-theme-v2-and-gaps.md)
+   ไฟล์นี้ include เข้า Index.html ผ่านฟังก์ชัน include('Styles')
+
+   หมายเหตุสำคัญ: ตั้งใจ "คงชื่อ class/id เดิมทั้งหมด" ไว้ แล้วแก้แค่ค่าสี/ฟอนต์/ระยะ
+   เพื่อไม่ให้กระทบโค้ด render ใน Client.html เลยแม้แต่บรรทัดเดียว (ปลอดภัยต่อการดีพลอย)
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap');
+
+:root {
+
+
+  --blue:#3B82F6;
+  --ink:#1E293B;
+  --muted:#64748B;
+  --soft:#94A3B8;
+  --bg:#FAF8F5;
+  --card:#FFFFFF;
+  --line:#E8EEF0;
+  --shadow:0 10px 30px rgba(30,41,59,.07);
+  --radius:22px;
+
+
+  /* สีหลัก/สีรอง ตามบรีฟ "Smart & Calming Health" */
+  --primary: #14B8A6;       /* Teal */
+  --primary-dark: #0F9F91;
+  --cyan: #06B6D4;          /* ฟ้าน้ำทะเลอ่อน */
+  --lavender-strong: #8B5CF6; /* ใช้เน้นแจ้งเตือน/นัดสำคัญ */
+  --coral: #F43F5E;         /* ใช้เน้นยา/นัดห้ามลืม */
+  --orange: #F59E0B;        /* มื้อเช้า / ระวัง */
+  --green: #22C55E;         /* มื้อกลางวัน / ปกติ */
+
+  /* ชื่อ variable เดิมที่โค้ดอื่นอ้างอิงอยู่ — แม็พไปยังโทนใหม่แทนของเดิม */
+  --sky: #E9FBF8;           /* เดิมฟ้าอ่อน -> mint อ่อนแทน */
+  --pink: #F6F3FF;          /* เดิมชมพูอ่อน -> lavender อ่อนแทน */
+  --mint: #EAFFF7;
+  --lavender: #F6F3FF;
+  --white: #ffffff;
+  --text-main: #1E293B;     /* Slate Dark ไม่ใช้ดำสนิท ตามบรีฟ */
+  --text-sub: #64748B;
+  --accent: var(--primary);
+  --danger: var(--coral);
+  --success: var(--green);
+  //--radius: 20px;
+  --grad-start: var(--primary);
+  --grad-end: var(--cyan);
+
+  /* เพิ่ม: สี default ของป้ายประเภทยา (กรณีจับหมวดไม่ได้) — Client.html อ่านค่านี้ผ่าน
+     getComputedStyle แทนฮาร์ดโค้ด เพื่อให้ใช้ Client.html ไฟล์เดียวได้กับทุกธีม */
+  --type-default-accent: #14B8A6;
+  --type-default-bg: #F0FDFA;
+  --type-default-ink: #0F766E;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 16.5px; } /* ใหญ่กว่าปกติเล็กน้อยเพื่อผู้สูงอายุ/ผู้ป่วยอ่านง่าย ตามบรีฟ Accessibility */
+
+html, body {
+  margin: 0;
+  font-family: 'Prompt',sans-serif, "Segoe UI", "Noto Sans Thai", sans-serif;
+  background: var(--bg); /* Warm Cream ตามบรีฟ แทนกราเดียนต์ฟ้า-ชมพูเดิม */
+  color: var(--ink);
+  min-height: 100vh;
+  overscroll-behavior-y: contain; /* กันเบราว์เซอร์ทำ pull-to-refresh รีโหลดทั้งหน้าโดยไม่ตั้งใจ */
+}
+
+body { padding-bottom: 24px; }
+
+.hidden { display: none !important; }
+
+/* ----- ศูนย์กลางหน้าล็อค/ไม่ได้ตั้งค่า PIN ----- */
+#lockWrap, #notConfiguredWrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  background: var(--white);
+  border-radius: 22px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(30,41,59,0.07);
+  max-width: 360px;
+  width: 90%;
+}
+
+.emoji { font-size: 44px; margin-bottom: 8px; }
+h1 { margin: 0 0 4px; font-size: 20px; }
+.sub { margin: 0 0 16px; color: var(--text-sub); font-size: 13.5px; }
+
+/* ----- Lock screen PIN pad ----- */
+#pinDots { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+.dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--accent); background: transparent;
+  transition: background 0.15s;
+}
+.dot.filled { background: var(--accent); }
+
+#pinPad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.pinBtn {
+  font-size: 20px; padding: 18px 0; border: none; border-radius: 14px;
+  background: var(--sky); color: var(--text-main); cursor: pointer;
+  min-height: 48px; /* tap target ใหญ่พอสำหรับผู้สูงอายุ */
+}
+.pinBtn:active { background: var(--accent); color: #fff; }
+.pinBtn.wide { font-size: 14px; background: var(--pink); }
+/* แก้ v1.24: ปุ่ม "ยืนยัน" PIN — เพิ่มสถานะ disabled ให้ดูออกว่ายังพิมพ์ไม่ครบขั้นต่ำ (4 หลัก) */
+#pinConfirmBtn { background: var(--primary); color: #fff; }
+#pinConfirmBtn:disabled { background: #E8EEF0; color: var(--text-sub); cursor: not-allowed; }
+#pinError { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 10px; }
+
+/* ============================================================
+   App shell (หลังผ่าน PIN)
+   ============================================================ */
+#appRoot { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 4px 12px;
+  position: sticky;
+  top: 0;
+  background: #FAF8F5;
+  z-index: 5;
+}
+.topbar .backBtn {
+  background: var(--white);
+  border: none;
+  border-radius: 12px;
+  width: 40px; height: 40px;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(30,41,59,0.06);
+}
+.topbar h2 { margin: 0; font-size: 17.5px; flex: 1; }
+.topbar .logoutMini {
+  background: none; border: none; color: var(--text-sub); font-size: 12.5px; cursor: pointer;
+  min-height: 40px;
+}
+
+.panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(30,41,59,0.05);
+}
+
+/* ----- Home 4 ปุ่มใหญ่ (หน้าที่ยังไม่ได้ย้ายไป quick-actions) ----- */
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.home-btn {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 26px 10px;
+  text-align: center;
+  font-size: 14px;
+  box-shadow: 0 8px 20px rgba(30,41,59,0.05);
+  cursor: pointer;
+  border: none;
+  color: var(--text-main);
+  min-height: 44px;
+}
+.home-btn .icon { font-size: 30px; display: block; margin-bottom: 8px; }
+
+/* ----- Dashboard: การ์ดนัดถัดไป ----- */
+.next-appt-card { position: relative; background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: 0 8px 24px rgba(30,41,59,0.06); border-left: 4px solid var(--coral); }
+.next-appt-card h3 { margin: 0 0 10px; font-size: 15px; color: var(--text-sub); }
+.next-appt-date { font-size: 16px; font-weight: 600; margin-bottom: 4px; padding-right: 84px; }
+/* แก้ v1.118 (ตามที่ผู้ใช้ขอ — การ์ด "นัดครั้งถัดไป" หน้าแรก): ตัวอักษรบรรทัดสถานที่/แพทย์ 12px, วันที่นัดกว้างเต็มบรรทัด (ไม่กันที่ให้ป้ายแล้ว),
+   ป้ายประเภทนัดย้ายลงบรรทัดล่างสุด (ไม่ใช้ absolute มุมขวาบน) */
+.next-appt-place { font-size: 12px; color: var(--text-sub); margin-bottom: 2px; }
+.next-appt-date.next-appt-date-wide { padding-right: 0; white-space: nowrap; }
+.next-appt-badge-row { margin-top: 8px; }
+.next-appt-badge-row .next-appt-test-badge { position: static; max-width: none; }
+.next-appt-purpose { background: var(--lavender); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 12px 0; }
+/* เพิ่ม v1.100: ป้ายเล็ก ๆ หลบมุมขวาบนของการ์ด "นัดครั้งต่อไป" หน้าแรก บอกประเภทการตรวจคร่าว ๆ
+   (เจาะเลือด/ตรวจปัสสาวะ/เอกซเรย์/ทั่วไป) — ตั้งใจให้เล็ก ไม่เด่น แค่พอสังเกตเห็น ดู classifyAppointmentTestType_
+   ใน Client.html สำหรับตรรกะการเดาประเภท */
+.next-appt-test-badge {
+  position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(255,255,255,0.92); border: 1px solid #E8EEF0; border-radius: 999px; padding: 3px 9px 3px 7px;
+  font-size: 10.5px; font-weight: 600; color: var(--text-sub); max-width: 74px; line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(30,41,59,0.05);
+}
+.next-appt-test-badge .badge-emoji { font-size: 13px; line-height: 1; }
+.btn-row { display: flex; gap: 8px; margin-top: 12px; margin-bottom: 14px; }
+.btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--sky);
+  color: var(--text-main);
+  min-height: 46px; /* ปุ่มกดใหญ่พอ ตามบรีฟ Accessibility */
+}
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.full { width: 100%; }
+/* เพิ่ม v1.66 (ตามที่ผู้ใช้ขอ — ปุ่ม "ลบยานี้ถาวร" ในหน้ารายละเอียดยากินพื้นที่/เด่นเกินไปทั้งที่ใช้น้อยที่สุด):
+   ปุ่มเส้นขอบ (ไม่ทึบ) สำหรับ action ที่ทำลายข้อมูล/ใช้ไม่บ่อย — ยังเห็นชัดว่าอันตราย (ตัวอักษร/เส้นขอบสีแดง)
+   แต่ไม่ดึงสายตาแข่งกับปุ่มหลักที่ใช้บ่อยกว่า (เช่น ฉลากยา/แก้ไขข้อมูล) เหมือนปุ่มทึบสีแดงเดิม */
+.btn.outline-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); box-shadow: none; }
+
+/* ----- Fasting section (คำเตือนงดน้ำ/งดอาหาร) ----- */
+.fasting-box { border-radius: var(--radius); padding: 16px; margin-top: 12px; }
+.fasting-box.has-info { background: #FFF7ED; border: 1px solid #FDBA74; color: #92400E; }
+.fasting-box.no-info { background: var(--lavender); color: var(--text-sub); font-size: 13px; }
+.fasting-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.fasting-countdown { font-weight: 600; margin-top: 8px; font-size: 14px; color: var(--coral); }
+
+/* ----- List items (นัดหมาย/ยา/ประวัติ/เอกสาร) ----- */
+.list-item {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(30,41,59,0.04);
+  cursor: pointer;
+  transition: box-shadow .15s ease, transform .1s ease;
+}
+.list-item:active { transform: scale(0.99); box-shadow: 0 2px 8px rgba(30,41,59,0.06); }
+.list-item .title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; color: var(--ink); }
+.list-item .subtitle { font-size: 12.5px; color: var(--text-sub); }
+.badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 10px; background: var(--sky); margin-left: 6px; flex-shrink: 0; }
+.badge.done { background: #DCFCE7; color: #15803D; }
+.badge.cancelled { background: #FFE4E6; color: #BE123C; }
+/* เพิ่ม (ตามที่ผู้ใช้ขอ): ป้ายสถานะยา "ทานอยู่" ให้เป็นสีเขียวมิ้นต์ (ธีมของแอป) แทนสีฟ้ากลาง ๆ เดิม
+   ให้เด่นและสื่อความหมาย "กำลังดำเนินอยู่" ชัดเจนกว่าเดิม */
+.badge.badge-active { background: #E6FBF6; color: var(--primary-dark); font-weight: 700; }
+/* เพิ่ม (ตามที่ผู้ใช้ขอ): แก้บั๊กป้ายสถานะตกไปคนละบรรทัดกับชื่อยา เมื่อชื่อยายาว (เดิม .title เป็น block
+   ธรรมดา ตัวอักษร+ badge inline ไหลตามปกติ ถ้าชื่อยาวจนตัดบรรทัด badge จะลอยไปอยู่บรรทัดถัดไปเดี่ยว ๆ
+   ทำให้การ์ดแต่ละใบดูจัดวางไม่เท่ากัน) เปลี่ยนเป็น flex ให้ชื่อยา(ซ้าย)กับป้ายสถานะ(ขวาบนเสมอ)อยู่คนละ
+   ฝั่งแบบคงที่ทุกการ์ด ไม่ว่าชื่อยาจะสั้นหรือยาวแค่ไหน */
+.med-item-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.med-item-name { flex: 1; min-width: 0; }
+/* เพิ่ม (ตามที่ผู้ใช้ขอ): กรอบด้านข้างสีธีม (เขียวมิ้นต์ของแอป) เมื่อยาอยู่ในสถานะ "ทานอยู่" เหมือนการ์ด
+   นัดหมาย (.appt-card/.next-appt-card ใช้ border-left สีส้มพีชแทนความหมาย "นัดที่กำลังจะถึง" ส่วนยาใช้สี
+   เขียวมิ้นต์หลักของแอปแทนความหมาย "กำลังทานอยู่ตอนนี้") ใช้กับทั้งการ์ดในรายการยา (.list-item) และการ์ด
+   บนหน้ารายละเอียดยา (.panel) */
+.list-item.med-active, .panel.med-active { border-left: 4px solid var(--primary); }
+
+/* ============================================================
+   เพิ่ม v1.52 (ตามที่ผู้ใช้ขอ): กรอบเส้นประจาง ๆ ล้อมรอบ "วิธีใช้ยา" และ "หมายเหตุยา" อ้างอิงรูปแบบ
+   ฉลากยาจากร้านขายยา/โรงพยาบาลที่คนส่วนใหญ่คุ้นตาอยู่แล้ว (กรอบสี่เหลี่ยมมนรอบข้อความวิธีใช้บนซองยา)
+   ช่วยให้ข้อความกลุ่มนี้ดูเด่นแยกจากบรรทัดอื่น อ่านง่ายขึ้น โดยไม่ใช้สีทึบแย่งความสำคัญจากชื่อยา —
+   ใช้ร่วมกันทั้งการ์ดรายการยา (renderMedicineItem_) และหน้ารายละเอียดยา (renderMedicineDetail)
+   ============================================================ */
+/* แก้ v1.55 (ตามที่ผู้ใช้ขอ — ดูไฟล์ "เพิ่มเติม.pdf"): เปลี่ยนกรอบเส้นประจาง ๆ เดิม (บางจนสังเกตยาก บน
+   จอมือถือ) เป็นกล่องพื้นครีมอุ่น ๆ ขอบทึบบาง ๆ ให้แยกจากพื้นการ์ดสีขาวชัดเจนขึ้นโดยไม่ใช้สีฉูดฉาด ยังคง
+   "ไม่ลายตา" ตามที่ผู้ใช้ขอ เพราะใช้โทนกลมกลืนกับพื้นหลังแอป (var(--bg)) อยู่แล้ว แค่เพิ่มเส้นขอบทึบแทนเส้น
+   ประให้ดูตั้งใจออกแบบมากกว่าเดิม */
+.med-usage-box {
+  border: 1px solid #EFE9DE;
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 8px;
+  background: var(--bg);
+}
+.med-usage-box .subtitle { margin: 3px 0; }
+.med-note-line { color: var(--muted); }
+.med-note-line .med-note-label { font-weight: 600; color: var(--ink); }
+/* เพิ่ม v1.54 (ตามที่ผู้ใช้ขอ): รักษาการขึ้นบรรทัดใหม่ของหมายเหตุยา (เช่น สรรพคุณ/วิธีเก็บรักษา/คำเตือน
+   ที่ AI อ่านจากฉลากยามาเป็นคนละบรรทัดตามที่ปรากฏจริงบนฉลาก) ไม่ให้ browser รวบเป็นบรรทัดเดียว */
+.med-note-line { white-space: pre-line; }
+
+/* ============================================================
+   เพิ่ม v1.56 (ตามที่ผู้ใช้ขอ — ไฟล์ "เพิ่มเติม.pdf" + ข้อเสนอ "ไอคอน/สีตามประเภทยา"):
+   (1) การ์ดยารูปแบบเดียวกันทุกการ์ด — .med-lines/.med-line เรียงบรรทัดตามสเปก (แทน .med-usage-box เดิม
+       ที่ยังคงนิยามไว้ด้านบนเพื่อไม่ให้กระทบส่วนอื่น) พื้นสีพาสเทลอ่อนตามประเภทยา อ่านสบายตา
+   (2) สี/ป้ายตามประเภทยา — ค่าสีส่งมาเป็น CSS variable (--mt / --mt-bg / --mt-ink) จาก Client.html
+       (medicineTypeStyleAttr_) ถ้าไม่ได้ตั้งค่าจะ fallback เป็นสีเขียวมิ้นต์ธีมเดิมทั้งหมด
+   (3) ข้อความให้กำลังใจ (.med-list-cheer / .med-cheer) โทนอบอุ่น ไม่กดดัน
+   ============================================================ */
+.list-item.med-typed, .panel.med-typed { border-left: 5px solid var(--mt, var(--primary)); }
+.list-item.med-inactive, .panel.med-inactive { opacity: 0.82; }
+.med-chip-row { margin: 2px 0 2px; }
+.med-type-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--mt-bg, #F0FDFA); color: var(--mt-ink, var(--primary-dark));
+}
+.med-lines {
+  margin-top: 8px; padding: 2px 12px; border-radius: 14px;
+  background: var(--mt-bg, #F0FDFA);
+}
+.med-line {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 0;
+  font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+.med-line:last-child { border-bottom: none; }
+.med-line-ic { flex: 0 0 22px; text-align: center; }
+.med-line-tx { flex: 1; min-width: 0; word-break: break-word; }
+.med-line-note .med-line-tx { white-space: pre-line; }
+/* ข้อความให้กำลังใจ: หน้ารายการยา (พร้อมคำอธิบายสีตามประเภทยา) และหน้ารายละเอียดยา */
+.med-list-cheer {
+  background: #F1FBF7; border: 1px solid #CDEFE2; color: var(--primary-dark);
+  border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.55;
+}
+.med-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* เพิ่ม v1.96 (ตามที่ผู้ใช้ขอ): บรรทัดสรุปจำนวนยาแบบสั้น (ไม่มี legend/ข้อความให้กำลังใจยาว ๆ) +
+   แท็บตัวกรองมื้อ (ทั้งหมด/เช้า/กลางวัน/เย็น/ก่อนนอน) ในหน้า "ยาของฉัน" ให้ดูโล่ง ไม่ลายตา */
+.med-list-cheer-compact { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.med-filter-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.med-filter-tabs::-webkit-scrollbar { display: none; }
+.med-filter-tab {
+  flex: 0 0 auto; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid #CDEFE2; background: #fff; color: var(--primary-dark); white-space: nowrap;
+}
+.med-filter-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.med-cheer {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: #F1FBF7; color: var(--primary-dark);
+  font-size: 12.5px; font-weight: 600; line-height: 1.55;
+}
+
+.section-label { font-size: 13px; color: var(--text-sub); margin: 18px 0 8px; font-weight: 600; }
+
+/* ----- เพิ่ม v1.43: แถบแสดง AppointmentID/TreatmentID พร้อมปุ่มคัดลอก ----- */
+.id-copy-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--lavender); border-radius: 12px; padding: 8px 10px; margin: 8px 0 12px;
+}
+.id-copy-label { font-size: 12px; color: var(--text-sub); font-weight: 600; }
+.id-copy-value {
+  font-size: 12.5px; font-family: monospace; background: var(--white); border-radius: 8px;
+  padding: 3px 8px; word-break: break-all; flex: 1;
+}
+.id-copy-btn {
+  border: none; border-radius: 10px; background: var(--primary); color: #fff;
+  font-size: 12px; font-weight: 600; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+
+/* ----- เพิ่ม v1.44: คลังศัพท์ทางการแพทย์ (MedicalTerms) ----- */
+.med-term-hl {
+  text-decoration: underline dotted var(--primary); text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px; cursor: pointer; font-weight: 600; color: inherit;
+}
+.med-term-hl:active { background: var(--lavender); border-radius: 4px; }
+.term-hint-box {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 14px;
+}
+.term-hint-chip {
+  font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; cursor: pointer;
+  border: 1.5px solid transparent; white-space: nowrap;
+}
+.term-hint-chip.known { background: var(--lavender); color: var(--primary-dark); border-color: var(--primary); }
+.term-hint-chip.unknown { background: #FFF7E6; color: #B45309; border: 1.5px dashed #F59E0B; }
+.term-tag {
+  display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--primary-dark);
+  background: var(--lavender); border-radius: 99px; padding: 3px 10px; margin-top: 6px;
+}
+
+/* ----- Empty / error / loading states ----- */
+.empty-state, .error-state, .loading-state {
+  text-align: center;
+  padding: 30px 16px;
+  color: var(--text-sub);
+  font-size: 13.5px;
+}
+.error-state { color: var(--danger); }
+
+/* แก้ v1.20: ตัวโหลดหน้า — เดิมเป็นข้อความลอยติดขอบบนใต้เฮดเดอร์ ไม่อยู่กลางจอ
+   ตอนนี้จัดกึ่งกลางทั้งแนวตั้ง-แนวนอนจริง ๆ ภายในพื้นที่เนื้อหาที่เหลือของจอ
+   (หักพื้นที่เฮดเดอร์ราว 70px + bottom nav ราว 88px ออกคร่าว ๆ ผ่าน min-height) */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: calc(100vh - 170px);
+}
+.loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3.5px solid rgba(20,184,166,.18);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: mm-spin 0.8s linear infinite;
+}
+
+/* ----- Form ----- */
+.form-group { margin-bottom: 14px; text-align: left; }
+.form-group label { display: block; font-size: 12.5px; color: var(--text-sub); margin-bottom: 6px; }
+.form-group input[type=text],
+.form-group input[type=date],
+.form-group input[type=time],
+.form-group input[type=datetime-local],
+.form-group input[type=tel],
+.form-group input[type=number],
+.form-group input[type=email],
+.form-group input[type=url],
+.form-group input[type=search],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #E8EEF0;
+  font-size: 14.5px;
+  font-family: inherit;
+  background: var(--white);
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.tri-toggle { display: flex; gap: 8px; }
+.tri-toggle button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px solid #E8EEF0;
+  background: var(--white);
+  font-size: 12.5px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.tri-toggle button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.form-error { color: var(--danger); font-size: 12px; margin: 8px 0; }
+.form-hint { font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+
+/* ----- เพิ่ม v1.23: คลังความรู้ (การ์ดหมวดหมู่แบบกริด + การ์ดลิงก์) ----- */
+.kb-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.kb-cat-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 4px; background: var(--white); border: 1.5px solid #E8EEF0; border-radius: 16px;
+  padding: 18px 10px; cursor: pointer; font-family: inherit;
+}
+.kb-cat-icon { font-size: 26px; }
+.kb-cat-name { font-size: 14px; font-weight: 700; color: var(--text-main); word-break: break-word; }
+.kb-cat-count { font-size: 12px; color: var(--text-sub); }
+.kb-link-card { cursor: pointer; }
+a.btn { text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+/* ----- เพิ่ม v1.27: คลังความรู้ - รูปหลายรูป (ลิงก์ Google Drive) + โหมดบทความ ----- */
+.kb-img-strip { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.kb-img-thumb {
+  width: 56px; height: 56px; object-fit: cover; border-radius: 10px;
+  border: 1px solid #E8EEF0; background: #F3F6F7;
+}
+.kb-img-thumb.kb-img-broken { visibility: hidden; width: 0; height: 0; border: none; margin: 0; }
+.kb-img-more {
+  width: 56px; height: 56px; border-radius: 10px; background: var(--lavender);
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-sub);
+}
+.kb-img-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.kb-img-preview-item {
+  aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #F3F6F7; border: 1px solid #E8EEF0;
+}
+.kb-img-preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kb-img-preview-item img.kb-img-broken { display: none; }
+.kb-img-preview-item:has(img.kb-img-broken) {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 11px; color: var(--text-sub); padding: 6px;
+}
+.kb-img-preview-item:has(img.kb-img-broken)::after { content: '🔒 แสดงตัวอย่างไม่ได้\A (เช็คสิทธิ์แชร์)'; white-space: pre-line; }
+
+/* ============================================================
+   แก้ v1.93 (ตามที่ผู้ใช้ขอ — "พื้นที่คลิกอ่านบทความเล็กไป ไอคอนแก้ไข/ลบใหญ่เกิน ให้ดูเหมือนห้องสมุด
+   ที่น่าเข้าไปอ่าน เพลินตา"): รีดีไซน์การ์ดรายการคลังความรู้ทั้งใบให้เหมือน "ปกหนังสือ/นิตยสาร" บนชั้น
+   ห้องสมุด — ปก (.kb-cover) ใช้รูปแรกที่แนบไว้จริงถ้ามี ไม่มีก็ไล่เฉดสีตามแหล่งที่มาแทน พื้นที่ "แตะเพื่อ
+   อ่าน/ดู" (.kb-card-tap) ขยายครอบทั้งปก+ชื่อเรื่อง+โดเมน มีลูกศร › ชี้บอกชัดเจนว่ากดได้ ส่วนปุ่มแก้ไข/ลบ
+   ย่อเหลือไอคอนกลมเล็ก ๆ แยกไว้แถวล่างสุด (มีเส้นประคั่นจากโซนที่กดอ่าน) ไม่แย่งพื้นที่/สายตาอีกต่อไป
+   ============================================================ */
+.kb-card-tap { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.kb-cover {
+  position: relative; width: 54px; height: 70px; flex-shrink: 0; overflow: hidden;
+  border-radius: 10px 6px 6px 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(30,41,59,0.14), inset 3px 0 0 rgba(255,255,255,0.22);
+}
+.kb-cover-icon { font-size: 22px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.15)); }
+.kb-cover.has-img .kb-cover-icon { display: none; }
+.kb-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.kb-cover-facebook { background: linear-gradient(135deg, #60A5FA, #1D4ED8); }
+.kb-cover-tiktok    { background: linear-gradient(135deg, #1F2937, #DB2777); }
+.kb-cover-youtube   { background: linear-gradient(135deg, #FB7185, #DC2626); }
+.kb-cover-article   { background: linear-gradient(135deg, var(--primary), var(--cyan)); }
+.kb-cover-other     { background: linear-gradient(135deg, #94A3B8, #64748B); }
+
+/* ----- เพิ่ม v1.94 (ตามที่ผู้ใช้ขอ): หน้า "เอกสาร" ใช้โครงปกเดียวกับคลังความรู้ (.kb-cover) แค่ไล่เฉด
+   สีต่างกันตาม "ประเภทเอกสาร" แทนแหล่งที่มาคลิป — ให้แยกประเภทเอกสารออกจากกันด้วยสีได้จากตาเปล่า ไม่ต้อง
+   อ่านป้ายข้อความทุกใบ ใบสรุปการรักษาใช้สีหลักของธีม (var(--primary)/var(--cyan)) ให้กลมกลืนเป็นสี "หลัก"
+   ของหน้านี้ ส่วนอีก 3 ประเภทใช้สีเสริมที่แยกจากกันชัดเจนแต่ยังโทนนุ่มนวลเข้ากับธีมโดยรวม ----- */
+.doc-cover-appointment { background: linear-gradient(135deg, #7DD3FC, #0284C7); }
+.doc-cover-prescription { background: linear-gradient(135deg, #FDBA74, #EA580C); }
+.doc-cover-summary { background: linear-gradient(135deg, var(--primary), var(--cyan)); }
+.doc-cover-labresult { background: linear-gradient(135deg, #C4B5FD, #7C3AED); }
+.doc-cover-other { background: linear-gradient(135deg, #94A3B8, #64748B); }
+.doc-cover-vaccine { background: linear-gradient(135deg, #6EE7B7, #059669); } /* เพิ่ม v1.105 */
+/* เพิ่ม v1.105 (ตามที่ผู้ใช้ขอ — แยกไฟล์เอกสาร/ไฟล์รูปในเมนู "เอกสาร"): ไฟล์รูปใช้รูปจริงเป็นปก
+   (แพทเทิร์นเดียวกับ .kb-cover.has-img ของคลังความรู้) + ปุ่มแว่นขยายมุมขวาบน (สไตล์เดียวกับ
+   .med-gallery-zoom ในคลังรูปยา แค่ย่อขนาดให้พอดีกับปกที่เล็กกว่า) */
+.doc-cover-photo { background: #E2E8F0; }
+.kb-cover-zoom {
+  position: absolute; right: 2px; top: 2px; width: 18px; height: 18px; border: none; border-radius: 999px;
+  background: rgba(20,25,30,0.6); backdrop-filter: blur(2px); color: #fff; font-size: 9.5px;
+  display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1;
+}
+/* เพิ่ม v1.108 (ตามที่ผู้ใช้ขอ — "เอกสารเดียวมีได้หลายไฟล์"): ป้ายตัวเลขมุมซ้ายบนของปก บอกจำนวนไฟล์
+   ทั้งหมดที่แนบอยู่ในเอกสารนั้น (โชว์เฉพาะตอนมีมากกว่า 1 ไฟล์ — ดู docItemCardHtml_) */
+.kb-cover-count {
+  position: absolute; left: 2px; top: 2px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px;
+  background: rgba(20,25,30,0.65); backdrop-filter: blur(2px); color: #fff; font-size: 9.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+/* เพิ่ม v1.108: รายการไฟล์แนบหลายไฟล์ในเอกสารเดียว (เฉพาะกลุ่มไฟล์เอกสาร ไม่ใช่รูป) — แต่ละแถวมีปุ่ม
+   ดาวน์โหลดของตัวเอง ให้เลือกดาวน์โหลดทีละไฟล์ได้ครบทุกไฟล์ในเอกสารเดียวกัน */
+.doc-file-list { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #EEF1EC; display: flex; flex-direction: column; gap: 6px; }
+.doc-file-row { display: flex; align-items: center; gap: 8px; }
+.doc-file-row-icon { flex-shrink: 0; font-size: 14px; }
+.doc-file-row-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-file-row-dl {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; border: none; background: #F3F1ED;
+  color: var(--text-sub); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.doc-file-row-dl:active { transform: scale(0.92); }
+
+.kb-card-body { flex: 1; min-width: 0; }
+.kb-card-cat { margin: 0 0 5px; }
+.kb-card-title {
+  font-weight: 700; font-size: 14.5px; color: var(--ink); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.kb-card-sub {
+  font-size: 12px; color: var(--text-sub); margin-top: 4px; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.kb-card-domain { color: var(--primary-dark); font-weight: 600; -webkit-line-clamp: 1; }
+.kb-card-note { font-size: 11.5px; color: var(--text-sub); margin-top: 3px; opacity: .82; }
+.kb-card-chevron { flex-shrink: 0; font-size: 24px; font-weight: 700; color: #CBD3D8; line-height: 1; padding-left: 2px; }
+
+.kb-card-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed #EEF1EC;
+}
+.kb-icon-btn {
+  width: 34px; height: 34px; border-radius: 10px; border: none; background: #F3F1ED;
+  color: var(--text-sub); font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s ease, transform .12s ease;
+}
+.kb-icon-btn:active { transform: scale(0.92); }
+.kb-icon-btn-danger:active, .kb-icon-btn-danger:hover { background: #FFE4E6; color: #BE123C; }
+/* เพิ่ม v1.121 (ตามที่ผู้ใช้ขอ): ปักหมุดการ์ดบทความ/โน้ต — การ์ดที่ปักหมุดมีแถบเหลืองด้านซ้าย + ป้าย 📌 หน้าชื่อ, ปุ่มหมุดเรืองสีเมื่อปักอยู่ */
+.kb-link-card.kb-pinned { border-left: 5px solid #F59E0B; background: linear-gradient(100deg, #FFFBEB 0%, #fff 55%); }
+.kb-pin-badge { font-size: 13px; }
+.kb-icon-btn-pin { filter: grayscale(1); opacity: .65; }
+.kb-icon-btn-pin.is-pinned { filter: none; opacity: 1; background: #FEF3C7; box-shadow: 0 0 0 2px #F59E0B inset; transform: rotate(-12deg); }
+.note-card .kb-cover.kb-cover-article:not(.has-img) .kb-cover-icon { font-size: 28px; }
+.panel > .kb-card-actions { margin-top: 16px; }
+.kb-article-content {
+  font-size: 13.5px; line-height: 1.7; color: var(--text-main); white-space: pre-wrap; word-break: break-word;
+}
+
+/* เพิ่ม v1.100: เครื่องมือจัดรูปแบบเนื้อหาบทความคีย์เอง (ขนาดตัวอักษร/ความหนา-บาง/ไฮไลต์สี) +
+   กล่องแก้ไข contenteditable ที่แทนที่ <textarea> เดิมของช่อง "เนื้อหาบทความ" */
+.kb-editor-toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.kb-editor-toolbar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.kb-editor-toolbar-row button:not(.kb-hl-swatch) {
+  padding: 6px 10px; border-radius: 10px; border: 1.5px solid #E8EEF0; background: var(--white);
+  font-size: 12px; font-family: inherit; color: var(--text-main); cursor: pointer;
+}
+.kb-editor-toolbar-row button:not(.kb-hl-swatch):active { transform: scale(0.96); }
+.kb-hl-swatch {
+  width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #E8EEF0; cursor: pointer; padding: 0;
+}
+.kb-hl-swatch:active { transform: scale(0.9); }
+.kb-editable {
+  width: 100%; min-height: 160px; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #E8EEF0;
+  font-size: 14.5px; font-family: inherit; background: var(--white); box-sizing: border-box; line-height: 1.6;
+  overflow-wrap: break-word; word-break: break-word;
+  /* แก้ (ตามที่ผู้ใช้ขอ): เดิมกล่องนี้สูงขึ้นเรื่อย ๆ ตามเนื้อหา (ไม่มี max-height) — บทความยาวจึงต้อง
+     เลื่อนหน้าขึ้นไปไกลมากกว่าจะเจอแถบเครื่องมือด้านบน ตอนนี้จำกัดความสูงไว้แล้วให้ "เลื่อนในกล่อง" แทน
+     แถบเครื่องมืออยู่นอกกล่องด้านบนเสมอ ไม่ต้องเลื่อนหน้าไปหาอีกต่อไป */
+  max-height: 320px; overflow-y: auto;
+}
+.kb-editable:focus { outline: none; border-color: var(--primary); }
+.kb-editable:empty:before { content: attr(data-placeholder); color: #9CA3AF; }
+
+/* เพิ่ม v1.101 (ตามที่ผู้ใช้ขอ): ฟีเจอร์ประวัติแพ้ยา — แถบเตือนหน้าแรก (เด่นชัด ตรงข้ามกับป้ายมุม
+   นัดครั้งต่อไป), กล่องเตือนตอนเพิ่มยาใหม่, และสีตามระดับความรุนแรงในหน้ารายการ */
+.allergy-alert-banner {
+  background: #FEF2F2; border: 1.5px solid var(--danger); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: 0 6px 18px rgba(244,63,94,0.10);
+}
+.allergy-alert-severe { background: #FEE2E2; border-width: 2px; }
+.allergy-alert-title { font-weight: 700; font-size: 15px; color: var(--danger); margin-bottom: 8px; }
+.allergy-alert-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.allergy-alert-chip {
+  display: inline-flex; align-items: center; gap: 3px; background: #fff; border: 1px solid rgba(244,63,94,0.35);
+  border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink);
+}
+.allergy-alert-link { font-size: 12.5px; color: var(--danger); font-weight: 600; cursor: pointer; }
+
+.allergy-warn-box {
+  background: #FEF2F2; border: 1.5px solid var(--danger); border-radius: 12px; padding: 10px 12px;
+  margin: -2px 0 12px;
+}
+.allergy-warn-title { font-weight: 700; font-size: 13px; color: var(--danger); margin-bottom: 4px; }
+.allergy-warn-item { font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+.allergy-warn-note { font-size: 11.5px; color: var(--text-sub); margin-top: 6px; }
+
+.allergy-item.sev-high { border-left: 4px solid var(--danger); }
+.allergy-item.sev-mid { border-left: 4px solid #F59E0B; }
+.allergy-item.sev-low { border-left: 4px solid #EAB308; }
+.allergy-item.allergy-cancelled { opacity: 0.55; }
+
+/* เพิ่ม v1.103 (ตามที่ผู้ใช้ขอ): การ์ด "ประวัติการแพ้ยา" หน้าแรก — แทนที่การ์ด "คำแนะนำสำหรับคุณ" เดิม
+   ดีไซน์คล้ายแถบเตือนเดิม (.allergy-alert-banner) แต่กดได้ทั้งใบ (cursor:pointer) พาไปหน้ารายการเต็ม */
+.allergy-home-card {
+  background: #FEF2F2; border: 1.5px solid var(--danger); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: 0 6px 18px rgba(244,63,94,0.10); cursor: pointer; margin-bottom: 14px;
+}
+.allergy-home-card-severe { background: #FEE2E2; border-width: 2px; }
+.allergy-home-empty { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
+
+/* เพิ่ม v1.103: บรรทัดข้อมูลย่อยในการ์ดประวัติแพ้ยาแต่ละใบ (หน้า "ประวัติแพ้ยา") — แยกคนละบรรทัดชัดเจน
+   ไม่ปะปนกันเหมือนเดิม (เดิมยัดวันที่+แหล่งที่มาไว้บรรทัดเดียวกัน) ให้อ่านง่ายขึ้น */
+.allergy-line { font-size: 12.5px; color: var(--text-sub); margin: 3px 0 0; line-height: 1.5; }
+.allergy-line-warn { color: var(--danger); font-weight: 600; }
+.allergy-photo-strip { margin-top: 10px; align-items: center; }
+.allergy-photo-zoom-btn { font-size: 11.5px; padding: 5px 12px; min-height: auto; }
+.med-gallery-status-allergy { background: rgba(244,63,94,0.14); color: var(--danger); }
+
+/* ----- เพิ่ม v1.77: คลังรูปยา — tab ทานอยู่/ทั้งหมด + กริดรูปยาแยกตามหมวดหมู่ ----- */
+.med-gallery-tabs { margin-bottom: 4px; }
+.med-gallery-tabs button { font-weight: 600; font-size: 13px; }
+.med-gallery-list { transition: opacity .14s ease; }
+.med-gallery-list.med-gallery-fade { opacity: 0; }
+.med-gallery-group-count { font-weight: 400; }
+
+/* แก้ v1.112 (ตามที่ผู้ใช้ขอ — "หัวข้อหมวดยาในคลังรูปยา ออกแบบ css ให้เด่น มีไฮไลท์"):
+   หัวหมวดเป็นแถบพื้นไล่สีอ่อนตามหมวด + ขอบซ้ายหนา + ไอคอนในวงกลมสีขาว + ป้ายจำนวนแบบแคปซูล
+   สีรับมาจาก CSS variables --gh-accent/--gh-bg/--gh-ink ที่ใส่ inline ตามหมวดแต่ละกลุ่ม */
+.med-gallery-group-head {
+  display: flex; align-items: center; gap: 10px;
+  margin: 24px 0 10px; padding: 9px 12px 9px 9px;
+  background: linear-gradient(90deg, var(--gh-bg, #F1F5F9) 0%, rgba(255,255,255,0) 100%);
+  border-left: 5px solid var(--gh-accent, #64748B);
+  border-radius: 16px 6px 6px 16px;
+  box-shadow: 0 6px 16px -8px var(--gh-accent, #64748B);
+}
+.med-gallery-group-icon {
+  width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 50%; font-size: 18px;
+  box-shadow: 0 0 0 2px var(--gh-accent, #64748B), 0 4px 10px rgba(30,41,59,0.10);
+}
+.med-gallery-group-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; color: var(--gh-ink, #334155); letter-spacing: .1px; }
+/* เพิ่ม v1.113 (ตามที่ผู้ใช้ขอ): ทางลัดหน้าแรกเลื่อนแนวนอนได้ (มี 5 ปุ่ม เห็นพร้อมกัน ~4.3 ปุ่มเพื่อให้รู้ว่าเลื่อนต่อได้) + สีไอคอน "โน้ต" + การ์ดโน้ต */
+.quick-grid { display: flex !important; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding: 2px 2px 10px; margin: 0 -2px; scrollbar-width: none; }
+.quick-grid::-webkit-scrollbar { display: none; }
+.quick-grid .quick { flex: 0 0 calc((100% - 24px) / 4.3); scroll-snap-align: start; }
+/* แก้ v1.116 (ตามที่ผู้ใช้ขอ — "พื้นหลังเมนูทางลัดให้เป็นสีเดียวกับพื้นหลังระบบ"): แถบเลื่อนแนวนอน (overflow) ตัดเงาใหญ่ของปุ่มจน
+   เห็นเป็นกล่องสีเทาเข้มกว่าพื้นหลัง — ตั้งพื้นหลังโปร่งใส + ใช้เงาเบาที่พอดีกับ padding ของแถบ ไม่ให้ถูกตัด */
+.quick-grid { background: transparent !important; padding: 6px 6px 16px !important; margin: 0 -6px !important; }
+.quick-grid .quick { box-shadow: 0 3px 10px rgba(30,41,59,0.07); }
+.q-yellow { background: #FEF9C3; }
+/* เพิ่ม v1.120 (ตามที่ผู้ใช้ขอ): หัวกลุ่มแพทย์ในแท็บ "ตามแพทย์" ของ Wellness Journey ให้เด่น + สีทางลัด "ไทม์ไลน์" */
+.q-rose { background: #FFE4E6; }
+.timeline-doctor-head {
+  display: flex; align-items: center; gap: 12px; margin: 22px 0 12px; padding: 12px 14px 12px 12px;
+  background: linear-gradient(100deg, var(--dh-bg, #F0FDFA) 0%, #fff 100%);
+  border: 1px solid var(--line); border-left: 6px solid var(--dh-accent, #14B8A6);
+  border-radius: 18px; box-shadow: 0 8px 20px -12px var(--dh-accent, #14B8A6);
+}
+.timeline-doctor-avatar {
+  width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 50%; font-size: 26px; box-shadow: 0 0 0 3px var(--dh-accent, #14B8A6), 0 6px 14px rgba(30,41,59,0.12);
+}
+.timeline-doctor-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.timeline-doctor-name { font-size: 17px; font-weight: 800; color: var(--dh-ink, #0F766E); line-height: 1.3; word-break: break-word; }
+.timeline-doctor-dept { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.timeline-doctor-count {
+  flex-shrink: 0; min-width: 28px; padding: 3px 10px; text-align: center; font-size: 13px; font-weight: 800;
+  color: #fff; background: var(--dh-accent, #14B8A6); border-radius: 999px;
+}
+/* เพิ่ม v1.144 (ตามที่ผู้ใช้ขอ): การ์ดแพทย์ย่อ/ขยายได้ + ป้ายนัดที่เหลือ + โหมดเรียงลำดับการ์ด */
+.timeline-doctor-group { margin: 0; }
+.timeline-doctor-head.is-toggle { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.timeline-doctor-head.is-toggle:active { transform: scale(0.99); }
+.timeline-doctor-group.is-open > .timeline-doctor-head { margin-bottom: 12px; }
+.timeline-doctor-group:not(.is-open) > .timeline-doctor-head { margin-bottom: 0; }
+.timeline-doctor-group + .timeline-doctor-group > .timeline-doctor-head { margin-top: 14px; }
+.timeline-doctor-countwrap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.timeline-doctor-countlbl { font-size: 10px; font-weight: 700; color: var(--text-sub); line-height: 1; }
+.timeline-doctor-count.is-zero { background: #CBD5E1; color: #fff; }
+.timeline-doctor-chev { flex-shrink: 0; font-size: 18px; color: var(--text-sub); width: 16px; text-align: center; }
+.timeline-doctor-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin: 6px 0 -6px; }
+.timeline-doctor-sortbtn { border: 1px solid var(--line); background: #fff; color: var(--text-sub); font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.timeline-doctor-sortbtn.active { background: var(--primary, #2563EB); border-color: var(--primary, #2563EB); color: #fff; }
+.timeline-doctor-move { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.timeline-doctor-movebtn { width: 40px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 10px; font-size: 14px; color: var(--dh-ink, #334155); cursor: pointer; }
+.timeline-doctor-movebtn:disabled { opacity: 0.3; cursor: default; }
+/* เพิ่ม v1.145 (ตามที่ผู้ใช้ขอ): ชิปเลือกแพทย์ที่เคยรักษา ใต้ช่องแพทย์ในฟอร์มนัดหมาย/ประวัติการรักษา */
+.doctor-picker { margin-top: 8px; }
+.doctor-picker-title { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+.doctor-picker-chips { display: flex; flex-wrap: wrap; gap: 8px; max-height: 148px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px; }
+.doctor-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--text, #1E293B); cursor: pointer; text-align: left; font-family: inherit; max-width: 100%; }
+.doctor-chip-name { font-size: 14px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+.doctor-chip-sub { font-size: 11px; font-weight: 600; color: var(--text-sub); line-height: 1.2; }
+.doctor-chip.active { background: var(--primary, #2563EB); border-color: var(--primary, #2563EB); color: #fff; }
+.doctor-chip.active .doctor-chip-sub { color: rgba(255,255,255,0.85); }
+.note-card-preview { margin: 4px 0 6px; font-size: 13px; color: var(--text-sub); line-height: 1.5; white-space: pre-line; word-break: break-word; }
+/* เพิ่ม v1.117 (ตามที่ผู้ใช้ขอ): คลังรูปยา — รูป = ขยายดู, แถวชื่อยา = ไปหน้ารายละเอียด (แยกจุดกด) */
+.med-gallery-photo { cursor: zoom-in; }
+.med-gallery-zoom { pointer-events: none; }
+.med-gallery-name-link { cursor: pointer; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 8px; -webkit-tap-highlight-color: rgba(20,184,166,0.15); }
+.med-gallery-name-link:active { background: rgba(20,184,166,0.10); border-radius: 10px; }
+.med-gallery-name-go { color: var(--primary, #14B8A6); font-weight: 800; margin-left: 2px; }
+.med-gallery-group-badge {
+  flex-shrink: 0; min-width: 26px; padding: 2px 9px; text-align: center;
+  font-size: 13px; font-weight: 800; color: #fff; background: var(--gh-accent, #64748B); border-radius: 999px;
+}
+
+/* แก้ (ตามที่ผู้ใช้ขอ): ออกแบบการ์ดคลังรูปยาใหม่ให้เหมือน "แกลเลอรีรูปถ่าย" อบอุ่น ละมุน มีกิมมิคเล็กน้อย —
+   สไตล์โพลารอยด์ในอัลบั้มสมุดภาพ: กรอบขาวรอบรูป + "เทปกาว" สีพาสเทลแปะมุมบน + เอียงสลับซ้าย-ขวาเบา ๆ ตาม
+   ตำแหน่ง (ไม่เอียงมากจนอ่านชื่อยายาก) พอแตะการ์ดจะยืดตรงกลับมาแบบนุ่มนวล (transition) ให้ความรู้สึกโต้ตอบ
+   ได้จริง ไม่ใช่รูปนิ่ง ๆ เดิม พร้อม fade เข้าทีละใบตอนโหลดหน้า (stagger) ให้ดูลื่นไหลทันสมัยขึ้น */
+.med-gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 16px; margin: 6px 2px 22px; }
+.med-gallery-card {
+  background: var(--white); border: none; border-radius: 14px; overflow: visible;
+  cursor: pointer; box-shadow: 0 10px 22px rgba(30,41,59,0.09);
+  padding: 9px 9px 12px; position: relative;
+  transform: rotate(-1.4deg);
+  transition: transform .18s ease, box-shadow .18s ease;
+  animation: medGalleryCardIn .4s ease both;
+}
+.med-gallery-grid .med-gallery-card:nth-child(2n) { transform: rotate(1.2deg); }
+.med-gallery-grid .med-gallery-card:nth-child(3n) { transform: rotate(-0.5deg); }
+.med-gallery-card:active { transform: rotate(0deg) scale(0.97); box-shadow: 0 4px 12px rgba(30,41,59,0.08); }
+/* "เทปกาว" มุมบนของการ์ด — กิมมิคเล็ก ๆ แบบสมุดภาพ ไม่รกตา สลับสีพาสเทลของธีมตามตำแหน่งการ์ด */
+.med-gallery-card::before {
+  content: ''; position: absolute; top: -6px; left: 50%; width: 42px; height: 15px;
+  background: var(--sky); opacity: .95; border-radius: 3px; transform: translateX(-50%) rotate(-3deg);
+  box-shadow: 0 2px 4px rgba(30,41,59,0.08);
+}
+.med-gallery-grid .med-gallery-card:nth-child(2n)::before { background: var(--lavender); transform: translateX(-50%) rotate(3deg); }
+.med-gallery-grid .med-gallery-card:nth-child(3n)::before { background: var(--mint); transform: translateX(-50%) rotate(-1deg); }
+.med-gallery-photo {
+  position: relative; aspect-ratio: 1 / 1; background: #F3F6F7; overflow: hidden; border-radius: 10px;
+}
+.med-gallery-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.med-gallery-photo.med-gallery-broken img { display: none; }
+.med-gallery-broken-fallback {
+  display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+  text-align: center; font-size: 11px; line-height: 1.5; color: var(--text-sub); padding: 6px;
+}
+.med-gallery-photo.med-gallery-broken .med-gallery-broken-fallback { display: flex; }
+.med-gallery-count {
+  position: absolute; right: 6px; bottom: 6px; background: rgba(20,25,30,0.55); backdrop-filter: blur(3px);
+  color: #fff; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+}
+.med-gallery-status {
+  position: absolute; left: 6px; top: 6px; background: rgba(255,255,255,0.88); backdrop-filter: blur(3px);
+  color: var(--text-sub); font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+}
+/* เพิ่ม v1.97 (ตามที่ผู้ใช้ขอ): ปุ่มแว่นขยายมุมขวาบนของรูปย่อในหน้า "คลังรูปยา" + lightbox รูปเต็มจอ */
+.med-gallery-zoom {
+  position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; border: none; border-radius: 999px;
+  background: rgba(20,25,30,0.55); backdrop-filter: blur(3px); color: #fff; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1;
+}
+.img-lightbox-open { overflow: hidden; }
+.img-lightbox-backdrop {
+  position: fixed; inset: 0; background: rgba(10,12,16,0.94); z-index: 300;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.img-lightbox-stage {
+  width: 100%; flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: 0; touch-action: pan-y;
+}
+.img-lightbox-img { max-width: 92vw; max-height: 78vh; object-fit: contain; border-radius: 8px; }
+.img-lightbox-close {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 38px; height: 38px;
+  border: none; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; font-size: 18px;
+  display: flex; align-items: center; justify-content: center; z-index: 2;
+}
+.img-lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: none;
+  border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; font-size: 24px; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+}
+.img-lightbox-prev { left: 10px; }
+.img-lightbox-next { right: 10px; }
+.img-lightbox-caption {
+  color: #fff; font-size: 13px; font-weight: 600; text-align: center; padding: 0 20px 4px; max-width: 92vw;
+}
+.img-lightbox-dots { display: flex; gap: 6px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.img-lightbox-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.35); }
+.img-lightbox-dot.active { background: #fff; }
+/* เพิ่ม v1.115 (ตามที่ผู้ใช้ถาม — ซูมเข้า/ออกรูป): lightbox รองรับ pinch / แตะสองครั้ง / ลากเลื่อน / ปุ่ม ＋ － ⟲ */
+.img-lightbox-stage { touch-action: none; overflow: hidden; }
+.img-lightbox-img { transform-origin: center center; will-change: transform; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.img-lightbox-zoombar {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; display: flex; gap: 8px; z-index: 2;
+}
+.img-lightbox-zoombar button {
+  width: 38px; height: 38px; border: none; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff;
+  font-size: 18px; display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.img-lightbox-zoombar button:active { background: rgba(255,255,255,0.3); }
+/* เพิ่ม v1.98 (ตามที่ผู้ใช้ขอ — เมนู "เอกสาร" แบบ e-book เปิด PDF อ่านได้เลยในแอป) */
+.doc-viewer-backdrop {
+  position: fixed; inset: 0; background: #111318; z-index: 300;
+  display: flex; flex-direction: column;
+}
+.doc-viewer-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 10px; background: #1B1E24;
+}
+.doc-viewer-title {
+  color: #fff; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-viewer-close {
+  flex: 0 0 auto; width: 32px; height: 32px; border: none; border-radius: 999px;
+  background: rgba(255,255,255,0.14); color: #fff; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-viewer-frame { flex: 1; width: 100%; border: none; background: #fff; }
+/* เพิ่ม v1.99 (ตามที่ผู้ใช้ขอ — คลังความรู้เปิดอ่านรูป/PDF ในแอปได้แบบเดียวกับเมนู "เอกสาร"):
+   บอกใบ้ว่าแตะรูปพวกนี้แล้วซูมดูได้ (ปกการ์ด/แถบรูปย่อ/รูปในหน้าบทความ) */
+[data-kb-zoom] { cursor: pointer; }
+.med-gallery-name {
+  padding: 10px 4px 0; font-size: 12.5px; font-weight: 600; color: var(--text-main);
+  line-height: 1.35; word-break: break-word; text-align: center;
+}
+.med-gallery-strength { font-weight: 400; color: var(--text-sub); }
+@keyframes medGalleryCardIn { from { opacity: 0; } to { opacity: 1; } }
+.med-gallery-grid .med-gallery-card:nth-child(1) { animation-delay: 0ms; }
+.med-gallery-grid .med-gallery-card:nth-child(2) { animation-delay: 55ms; }
+.med-gallery-grid .med-gallery-card:nth-child(3) { animation-delay: 110ms; }
+.med-gallery-grid .med-gallery-card:nth-child(4) { animation-delay: 165ms; }
+.med-gallery-grid .med-gallery-card:nth-child(5) { animation-delay: 220ms; }
+.med-gallery-grid .med-gallery-card:nth-child(6) { animation-delay: 275ms; }
+@media (prefers-reduced-motion: reduce) {
+  .med-gallery-card { animation: none; }
+}
+
+/* ----- Timeline (ปรับสีให้เข้าธีมใหม่ — แก้ v1.81 ตามที่ผู้ใช้ขอ: ทำให้หน้าตาเหมือนไทม์ไลน์การกินยา
+   (.med-timeline/.med-tl-*) — จุดวงกลม+เส้นเชื่อมต่อรายการ (.timeline-rail/.timeline-dot) แทนเส้นแนวตั้ง
+   เส้นเดียวแบบเดิม ใช้กับทั้งไทม์ไลน์ล่าสุดหน้าแรก / ตามแพทย์ / ตามช่วงเวลา) ----- */
+.timeline { display: flex; flex-direction: column; }
+.timeline-item { display: flex; gap: 12px; position: relative; }
+.timeline-rail { width: 26px; flex-shrink: 0; display: flex; justify-content: center; position: relative; }
+.timeline-dot {
+  width: 26px; height: 26px; border-radius: 50%; z-index: 1; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+  background: #EEF2F7; color: var(--primary); box-shadow: 0 0 0 3px #fff;
+  transition: background .25s ease, color .25s ease;
+}
+/* เส้นเชื่อมจากจุดนี้ลงไปหาจุดถัดไป (ไม่มีที่รายการสุดท้าย) — รายการที่เลยวันนัดไปแล้วเป็นเส้นทึบสีเขียว
+   (ผ่าน .is-done) ส่วนรายการที่ยังไม่เลยนัดหมายเป็นเส้นประสีเทา (เหมือนไทม์ไลน์การกินยาทุกประการ) */
+.timeline-item:not(:last-child) .timeline-rail::after {
+  content: ''; position: absolute; top: 28px; bottom: -2px; left: 50%; width: 0;
+  border-left: 2px dashed #D5DCE3; transform: translateX(-1px);
+}
+.timeline-item.is-done:not(:last-child) .timeline-rail::after { border-left: 3px solid #86E0A8; transform: translateX(-1.5px); }
+.timeline-item.is-done .timeline-dot { background: var(--green); color: #fff; }
+.timeline-content { flex: 1; min-width: 0; padding-bottom: 18px; }
+.timeline-item:last-child .timeline-content { padding-bottom: 2px; }
+.timeline-date { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+.timeline-body { background: var(--white); border-radius: 14px; padding: 12px; box-shadow: 0 4px 14px rgba(30,41,59,0.04); font-size: 13px; }
+/* เพิ่ม v1.78: ทำให้รายการใน timeline กดได้ (เดิมกดไม่ได้) — ใช้เฉพาะ item ที่มี data-id (หน้า Timeline
+   จริง) ไม่กระทบพรีวิว timeline หน้าแรกที่ไม่ได้ผูกลิงก์ไปหน้ารายละเอียด */
+.timeline-item[data-id] { cursor: pointer; }
+.timeline-item[data-id] .timeline-body { transition: transform .12s ease, box-shadow .12s ease; }
+.timeline-item[data-id]:active .timeline-body { transform: scale(0.98); box-shadow: 0 2px 8px rgba(30,41,59,0.06); }
+/* เพิ่ม v1.79 (ตามที่ผู้ใช้ขอ): บรรทัดย่อย "แผนก" ใต้แต่ละรายการใน timeline */
+.timeline-dept { font-size: 11.5px; color: var(--text-sub); margin-top: 4px; }
+/* เพิ่ม v1.79 (ตามที่ผู้ใช้ขอ) แก้ v1.81: รายการที่วันที่ผ่านไปแล้ว — mute สีลงเล็กน้อยให้ดูออกแต่ไม่เด่นเกิน
+   (จุด/เส้นเชื่อมเปลี่ยนเป็นวงกลมเครื่องหมายถูก+เส้นทึบแยกคุมด้วย .is-done ด้านบนแล้ว ส่วนนี้คุมแค่สีตัวอักษร/การ์ด) */
+.timeline-item.is-past .timeline-date { color: var(--soft); }
+.timeline-item.is-past .timeline-body { color: var(--text-sub); box-shadow: none; background: #F8FAFC; }
+.timeline-item.is-past .timeline-dept { opacity: .85; }
+/* เพิ่ม (ตามที่ผู้ใช้ขอ): นัดหมายที่ "ยังไม่ถึง" — เดิมหน้าตาจางเรียบเท่า ๆ กับรายการอื่นจนดูไม่ออกว่าเป็นนัด
+   ที่ยังไม่ถึง ตอนนี้เน้นด้วยจุด/เส้นขอบซ้ายสีหลัก (var(--primary)) + พื้นการ์ดโทนอ่อน (var(--sky) — ใช้ตัวแปร
+   สีที่มีอยู่แล้วต่อธีม ไม่เพิ่มสีใหม่ ยังกลมกลืนกับโทนรวมของแอป) พร้อม halo เรือง ๆ รอบจุดแบบนุ่มนวล (ไม่
+   กระพริบแรง) ให้พอสะดุดตาว่า "ยังไม่ถึง" โดยไม่แย่งความสนใจจากรายการที่ผ่านไปแล้ว/เสร็จแล้ว */
+.timeline-item.is-upcoming .timeline-dot {
+  background: var(--primary); color: #fff;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--sky);
+  animation: timelineUpcomingPulse 2.6s ease-in-out infinite;
+}
+.timeline-item.is-upcoming .timeline-body {
+  background: var(--sky); border-left: 3px solid var(--primary); padding-left: 9px;
+}
+.timeline-item.is-upcoming .timeline-date { color: var(--primary-dark); font-weight: 600; }
+@keyframes timelineUpcomingPulse {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--sky); }
+  50% { box-shadow: 0 0 0 3px #fff, 0 0 0 10px var(--sky); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-item.is-upcoming .timeline-dot { animation: none; }
+}
+
+/* ----- Document center ----- */
+.doc-group-title { font-size: 13px; font-weight: 600; margin: 16px 0 8px; }
+
+/* ============================================================
+   หน้าแรก (Hero + Quick actions + Bottom nav) — retint ธีมใหม่
+   ============================================================ */
+.home-hero {
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  border-radius: 0 0 28px 28px;
+  padding: 18px 16px 34px;
+  margin: 0 -16px 0;
+  color: #fff;
+}
+.home-hero-top { display: flex; justify-content: space-between; align-items: center; }
+.home-hero-icons { display: flex; gap: 10px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 13px;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; position: relative; border: none; color: #fff; cursor: pointer;
+}
+.icon-btn .dot-badge {
+  position: absolute; top: 5px; right: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--coral); border: 1.5px solid var(--grad-end);
+}
+.home-hero-greet { margin-top: 16px; font-size: 13px; opacity: 0.92; }
+.home-hero-name { font-size: 21px; font-weight: 700; margin-top: 2px; }
+.home-hero-sub { font-size: 12.5px; opacity: 0.9; margin-top: 4px; }
+
+.quick-actions {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin: -26px 0 18px; position: relative; z-index: 2;
+}
+.quick-action {
+  background: var(--white); border-radius: 16px; padding: 14px 4px 10px;
+  text-align: center; box-shadow: 0 10px 22px rgba(30,41,59,0.12);
+  border: none; cursor: pointer; min-height: 44px;
+}
+.quick-action .qa-icon {
+  width: 42px; height: 42px; border-radius: 13px; margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.quick-action .qa-label { font-size: 11px; color: var(--text-main); line-height: 1.3; font-weight: 600; }
+/* สีไอคอนทางลัด: ฟ้า/ม่วง/เขียว/ส้ม ตาม Color-Coding ในบรีฟ */
+.qa-blue { background: #E0F7FA; color: var(--cyan); }
+.qa-purple { background: #F3EEFF; color: var(--lavender-strong); }
+.qa-green { background: #E6FBF6; color: var(--primary-dark); }
+.qa-orange { background: #FFF3E0; color: var(--orange); }
+
+.card-header-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
+.card-header-row .card-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.card-header-row .card-link { font-size: 12.5px; color: var(--primary); cursor: pointer; white-space: nowrap; }
+
+.mini-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.mini-card {
+  background: var(--white); border-radius: 16px; padding: 14px;
+  box-shadow: 0 6px 18px rgba(30,41,59,0.05); cursor: pointer;
+}
+.mini-card .mc-icon {
+  width: 34px; height: 34px; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-size: 15px; margin-bottom: 8px;
+}
+.mini-card .mc-title { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+.mini-card .mc-sub { font-size: 11.5px; color: var(--text-sub); }
+
+/* แก้ v1.55 (ตามที่ผู้ใช้ขอ "ดูอบอุ่น"): เปลี่ยนพื้นการ์ดคำแนะนำจากสีขาวล้วน เป็นสีพีชอุ่น ๆ อ่อน ๆ ให้
+   ความรู้สึกเป็นกันเอง/เหมือนข้อความห่วงใยจริง ๆ แยกโทนจากการ์ดข้อมูลอื่น (ขาว) แบบตั้งใจ */
+.tip-card {
+  background: #FFF6ED; border-radius: 16px; padding: 14px;
+  display: flex; gap: 10px; align-items: center;
+  box-shadow: 0 6px 18px rgba(30,41,59,0.05); margin-bottom: 14px;
+  border: 1px solid #FDE9D2;
+}
+.tip-card .tip-icon {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--orange);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 15px;
+}
+.tip-card .tip-text { font-size: 12.5px; color: var(--text-main); flex: 1; line-height: 1.55; }
+
+/* การ์ด "ไทม์ไลน์ล่าสุด" แบบย่อในหน้าแรก — แก้ v1.81: ย่อขนาดจุด/เส้นเชื่อมให้เข้ากับพื้นที่การ์ดที่เล็กลง
+   (โครงสร้าง .timeline-rail/.timeline-dot เดียวกับ .home-timeline .timeline ปกติ แค่สเกลลง) */
+.home-timeline .timeline-rail { width: 22px; }
+.home-timeline .timeline-dot { width: 22px; height: 22px; font-size: 11px; margin-top: 1px; }
+.home-timeline .timeline-item:not(:last-child) .timeline-rail::after { top: 24px; }
+.home-timeline .timeline-content { padding-bottom: 12px; }
+.home-timeline .timeline-item:last-child .timeline-content { padding-bottom: 0; }
+.home-timeline .timeline-body { padding: 10px 12px; font-size: 12.5px; }
+.home-timeline .timeline-dept { font-size: 11px; }
+/* แก้ v1.79 (ตามที่ผู้ใช้ขอ): โชว์ได้ถึง 5 เหตุการณ์ — ถ้ายาวเกินพื้นที่ที่กำหนดให้เลื่อนดู (scroll)
+   แทนที่จะดันความสูงการ์ดยาวไม่จำกัด — จำกัดสูงพอเห็นได้ราว ๆ 3 รายการ ที่เหลือเลื่อนดูเพิ่มได้ */
+.home-timeline .timeline { max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+.home-timeline .timeline::-webkit-scrollbar { width: 4px; }
+.home-timeline .timeline::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+/* ----- Bottom navigation (ค้างท้ายจอ) ----- */
+#bottomNav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  max-width: 480px; margin: 0 auto;
+  background: var(--white); box-shadow: 0 -4px 20px rgba(30,41,59,0.08);
+  display: flex; justify-content: space-around; align-items: flex-end;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+.nav-item {
+  background: none; border: none; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; font-size: 10px; color: var(--text-sub);
+  cursor: pointer; flex: 1; padding: 4px 0; min-height: 44px;
+}
+.nav-item .nav-icon { font-size: 18px; }
+.nav-item.active { color: var(--primary); font-weight: 700; }
+.nav-item.center { margin-top: -22px; }
+.nav-item.center .nav-icon {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; box-shadow: 0 8px 18px rgba(20,184,166,0.35);
+  border: 4px solid #FAF8F5;
+}
+.nav-item.center .nav-label { color: var(--text-main); margin-top: 2px; white-space: nowrap; }
+.bottom-nav-spacer { height: 88px; }
+
+/* ============================================================
+   เพิ่ม v1.26: Toast แจ้งเตือนผลการบันทึก/ลบ/ยกเลิก — ลอยอยู่เหนือแถบเมนูล่างตรงกลางจอ
+   ============================================================ */
+#toastContainer {
+  position: fixed;
+  left: 50%;
+  bottom: 100px;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  background: rgba(15, 23, 24, 0.92);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 11px 20px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+  text-align: center;
+  max-width: 100%;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   เพิ่ม v1.134 (ตามที่ผู้ใช้ขอ): แจ้งเตือน 2 โหมด — สีบอกโหมดในหน้ากระดิ่ง + ป้ายลอยหน้าแรก
+   สีโหมดตายตัวทุกธีม: 💬 LINE = เขียว #06C755, 🔔 ในระบบ = ส้ม #F59E0B (ไม่ผูกกับสีธีม เพื่อให้แยกโหมดได้เสมอ)
+   ============================================================ */
+.notif-item { position: relative; overflow: hidden; padding-left: 20px; --nm1: #06C755; --nm2: #06C755; }
+.notif-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(to bottom, var(--nm1) 50%, var(--nm2) 50%);
+}
+.notif-item.nm-line { --nm1: #06C755; --nm2: #06C755; }
+.notif-item.nm-app { --nm1: #F59E0B; --nm2: #F59E0B; }
+.notif-item.nm-both { --nm1: #06C755; --nm2: #F59E0B; }
+.notif-badge {
+  display: inline-block; font-size: 11px; font-weight: 700; line-height: 1; padding: 3px 8px; margin-left: 4px;
+  border-radius: 999px; vertical-align: middle; white-space: nowrap;
+}
+.notif-badge-line { background: #E6F9EE; color: #047857; }
+.notif-badge-app { background: #FEF3C7; color: #B45309; }
+.notif-legend { font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px; }
+.notif-legend .notif-badge { margin-left: 0; margin-right: 6px; }
+
+.inapp-banner-wrap {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 9000;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  width: 100%; max-width: 420px; padding: 0 12px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.inapp-banner {
+  pointer-events: auto; display: flex; align-items: flex-start; gap: 10px;
+  background: #FFFBEB; border: 1px solid #FCD34D; border-left: 6px solid #F59E0B;
+  border-radius: 14px; padding: 11px 8px 11px 12px; cursor: pointer;
+  box-shadow: 0 10px 26px rgba(120, 53, 15, 0.22);
+  animation: inappBannerIn .28s ease-out;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.inapp-banner-out { opacity: 0; transform: translateY(-10px); }
+.inapp-banner-ico { font-size: 20px; line-height: 1.2; }
+.inapp-banner-body { flex: 1; min-width: 0; }
+.inapp-banner-title { font-weight: 700; font-size: 14px; color: #78350F; }
+.inapp-banner-sub { font-size: 12.5px; color: #92400E; margin-top: 2px; word-break: break-word; }
+.inapp-banner-close {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: rgba(120, 53, 15, 0.1); color: #78350F; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.inapp-banner-close:active { background: rgba(120, 53, 15, 0.22); }
+@keyframes inappBannerIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ============================================================
+   เพิ่ม (ตามที่ผู้ใช้ขอ): การ์ดยืนยัน (แทน window.confirm() เดิม) — ใช้ container เดียวกับ toast
+   ปกติ แต่ #toastContainer ตั้ง pointer-events:none ไว้ (กันไม่ให้ toast ปกติที่กดไม่ได้บังทับคลิกหน้า
+   จอ) จึงต้องเปิด pointer-events:auto เฉพาะการ์ดนี้กลับมา เพื่อให้กดปุ่มยกเลิก/ยืนยันได้จริง
+   ============================================================ */
+.confirm-toast {
+  pointer-events: auto;
+  background: var(--white);
+  color: var(--text-main);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: left;
+  max-width: 340px;
+  width: calc(100% - 8px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+}
+.confirm-toast-msg { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+.confirm-toast-actions { display: flex; gap: 8px; }
+.confirm-toast-actions .btn { margin: 0; min-height: 42px; }
+
+
+/* ============================================================
+   แก้ v1.19: เดิมปุ่มรีเฟรชถูกบังคับ position:fixed จนลอยทับหน้าจอ
+   ทั้งที่ตำแหน่งจริงใน markup อยู่ในเฮดเดอร์แล้ว (ตามคำขอ "เอาปุ่มลอยออก")
+   ตอนนี้ใช้สไตล์ .icon-btn ปกติ เหลือแค่ feedback ตอนกดกับแอนิเมชันหมุนตอนโหลด
+   ============================================================ */
+#globalRefreshBtn { transition: transform 0.15s ease; }
+#globalRefreshBtn:active { transform: scale(0.92); }
+#globalRefreshBtn.spinning { animation: mm-spin 0.8s linear infinite; }
+@keyframes mm-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   เพิ่ม v1.19: Page tag — ป้ายชื่อเมนูปัจจุบันในเฮดเดอร์ทุกหน้า
+   (กรอบมนจางๆ สีโทนหลักของธีม)
+   ============================================================ */
+.page-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700; color: var(--primary-dark);
+  background: rgba(20,184,166,.08);
+  border: 1.5px solid rgba(20,184,166,.28);
+  border-radius: 999px;
+  padding: 7px 14px;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.header .brand { min-width: 0; } /* กันป้ายชื่อยาวดันปุ่มฝั่งขวาล้นจอ */
+
+/* ============================================================
+   เพิ่ม v1.19: เมนู "เพิ่มเติม" — เปลี่ยนจากหน้าเต็มเป็น sub-menu แบบ
+   แผงลอยขึ้นจากด้านล่าง (drawer) เรียกได้จากทุกหน้า มีปุ่มปิด (✕) ด้านขวาบน
+   ============================================================ */
+.drawer-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(30,41,59,.4);
+  z-index: 40;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.drawer-panel {
+  background: var(--bg);
+  width: 100%; max-width: 480px;
+  max-height: 82vh; overflow-y: auto;
+  border-radius: 26px 26px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 40px rgba(30,41,59,.22);
+  animation: mm-drawer-up .2s ease;
+}
+@keyframes mm-drawer-up { from { transform: translateY(28px); opacity: .4; } to { transform: none; opacity: 1; } }
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+/* ============================================================
+   เพิ่ม v1.16: ชิปเลือกเวลาแจ้งเตือนยา (ในฟอร์มเพิ่มยา) +
+   การ์ด "ยาของฉันวันนี้" แยกสีตามช่วงเวลา (หน้าแรก) + เคลียร์ยา
+   แก้ v1.22: เดิมใช้ display:flex + span{flex:1} ทำให้ตำแหน่งช่องเวลาขวาสุดของแต่ละ
+   แถวเลื่อนไปคนละที่กันตามความยาวข้อความป้ายกำกับ (เช่น "เช้า" สั้นกว่า "กลางวัน")
+   ดูไม่เป็นระเบียบ/ไม่เรียงเป็นแนวเดียวกัน เปลี่ยนเป็น CSS grid 3 คอลัมน์ตายตัว
+   (checkbox | ป้ายกำกับ | ช่องเวลา) ทำให้ช่องเวลาทุกแถวชิดขวาเรียงตรงกันเป็นคอลัมน์เดียว
+   ============================================================ */
+.reminder-slots { display: flex; flex-direction: column; gap: 10px; }
+.slot-chip {
+  display: grid;
+  grid-template-columns: 22px 1fr 96px;
+  align-items: center;
+  gap: 12px;
+  background: var(--white); border: 1.5px solid #E8EEF0; border-radius: 14px;
+  padding: 12px 14px; cursor: pointer;
+  min-height: 44px;
+}
+.slot-chip input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+.slot-chip span { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-chip input[type=time] { width: 100%; padding: 8px; border-radius: 10px; border: 1.5px solid #E8EEF0; font-family: inherit; font-size: 13.5px; box-sizing: border-box; }
+.slot-chip:has(input[type=checkbox]:checked) { border-color: var(--primary); background: #EAFFF7; }
+
+/* สีตามช่วงเวลา — ใช้ร่วมกันทั้งชิปฟอร์มและการ์ดยาวันนี้ */
+.slot-orange { color: var(--orange); }
+.slot-green  { color: var(--primary-dark); }
+.slot-blue   { color: var(--cyan); }
+.slot-purple { color: var(--lavender-strong); }
+.med-dose-time.slot-orange, .med-dose-icon.slot-orange { background: #FFF3E0; color: #B45309; }
+.med-dose-time.slot-green,  .med-dose-icon.slot-green  { background: #E6FBF6; color: #0F9F91; }
+.med-dose-time.slot-blue,   .med-dose-icon.slot-blue   { background: #E0F7FA; color: #0E7490; }
+.med-dose-time.slot-purple, .med-dose-icon.slot-purple { background: #F3EEFF; color: #6D28D9; }
+
+/* ============================================================
+   แก้ v1.55 (ตามที่ผู้ใช้ขอ — ดูไฟล์ "เพิ่มเติม.pdf"): รีดีไซน์การ์ด "ยาของฉันวันนี้" ให้ทันสมัย/อบอุ่น/
+   อ่านง่ายขึ้น ตามสเปกที่ส่งมา (การ์ดยาแยกช่วงเวลาด้วยสี, ป้ายสถานะ "ยังไม่ถึงเวลาทานยา"/"ทานยาแล้ว"
+   ชัดเจน, ปุ่มลบมีคำกำกับ) โดยยังคง class/id เดิมที่จำเป็นต่อ Client.html ไว้ทั้งหมด — เพิ่ม class ใหม่
+   เท่านั้น (.med-status-pill แทน .med-dose-take, เพิ่มแถบสีข้างการ์ดตามช่วงเวลา)
+   ============================================================ */
+.med-today { padding: 18px 16px 16px; }
+.med-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-bottom: 8px; }
+.med-progress-top strong { color: var(--ink); }
+.med-progress-top .med-progress-pct { color: var(--primary-dark); font-weight: 800; font-size: 15px; }
+.med-progress-bar { height: 9px; border-radius: 99px; background: #EEF2F5; overflow: hidden; margin-bottom: 10px; }
+.med-progress-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--cyan)); transition: width 0.4s ease; }
+/* เพิ่ม v1.55: ข้อความชวนกดสั้น ๆ ใต้แถบความคืบหน้า โทนอบอุ่น เป็นกันเอง (ตามที่ผู้ใช้ขอ "ดูอบอุ่น") */
+.med-today-hint { font-size: 12px; color: var(--text-sub); margin-bottom: 14px; }
+.med-today-hint-done { color: var(--primary-dark); font-weight: 700; }
+
+.med-dose-list { display: flex; flex-direction: column; gap: 12px; }
+/* แก้ (ตามที่ผู้ใช้ขอ): จัดการ์ดยาวันนี้ใหม่เป็น 2 แถว (บน = เวลา+รูป/ไอคอน+ชื่อยา, ล่าง = ปุ่มทานแล้ว/
+   หยุดยา เต็มความกว้าง) แทนที่จะยัดทุกอย่างไว้แถวเดียว — เดิมทำให้คอลัมน์ชื่อยาแคบมาก ชื่อยายาว ๆ (เช่น
+   "propranolol hcl 10 mg P11 tab. (10 mg)") เลยตัดขึ้นบรรทัดใหม่ทีละคำ อ่านยากมาก */
+/* แก้ v1.55: พื้นการ์ดเปลี่ยนเป็นสีขาว + เงานุ่ม ๆ (เดิมสีเทาอมเบจล้วน ไม่มีเงา ดูแบนกับพื้นหลังแอปที่
+   เป็นสีครีมใกล้เคียงกัน) พร้อมแถบสีบาง ๆ ด้านซ้ายตามช่วงเวลาโดต (เช้า/กลางวัน/เย็น/ก่อนนอน) ให้กวาดตา
+   แยกมื้อได้ทันทีโดยไม่ต้องอ่านตัวเลขเวลาก่อน ตามที่ผู้ใช้ขอ "เน้นจุดเด่น จุดสำคัญ ทำเป็นสัญลักษณ์บอก" */
+.med-dose {
+  display: flex; flex-direction: column; gap: 12px;
+  background: #FFFFFF; border-radius: 16px; padding: 12px;
+  box-shadow: 0 4px 14px rgba(30,41,59,0.05);
+  border-left: 4px solid var(--line);
+  transition: opacity .25s ease, background .25s ease;
+}
+.med-dose.slot-orange { border-left-color: var(--orange); }
+.med-dose.slot-green  { border-left-color: var(--primary); }
+.med-dose.slot-blue   { border-left-color: var(--cyan); }
+.med-dose.slot-purple { border-left-color: var(--lavender-strong); }
+.med-dose-row-top { display: flex; align-items: center; gap: 10px; }
+.med-dose-row-actions { display: flex; align-items: center; gap: 8px; }
+/* แก้ v1.55: เดิมมื้อที่ทานแล้วจะจางทั้งการ์ด (opacity .55) ทำให้ดูเหมือน "ปิดใช้งาน" มากกว่า "ทำสำเร็จแล้ว"
+   เปลี่ยนเป็นพื้นเขียวมิ้นต์อ่อนแทน ให้ความรู้สึกอบอุ่น/ให้กำลังใจ (เหมือนติ๊กถูกใน checklist) แทนความรู้สึก
+   ถูกปิดใช้งาน ยังอ่านชื่อยา/วิธีใช้ได้ชัดเจนเหมือนเดิมทุกประการ */
+.med-dose.taken { background: #F1FBF7; border-left-color: var(--green); }
+.med-dose.taken .med-dose-name, .med-dose.taken .med-dose-sub { opacity: 0.75; }
+.med-dose-time {
+  width: 50px; flex-shrink: 0; text-align: center; font-size: 11px; font-weight: 700;
+  border-radius: 12px; padding: 6px 2px; line-height: 1.3;
+}
+.med-dose-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  box-shadow: inset 0 0 0 1px rgba(30,41,59,0.04);
+}
+/* เพิ่ม v1.35: กล่องรูปซองยา/เม็ดยาจริงในการ์ด "ยาของฉันวันนี้" (แทนไอคอนรูปแบบยา เมื่อยานั้น
+   แนบ Medicines.ImageURL ไว้ — ดู medDoseVisualHtml_ ใน Client.html) */
+.med-dose-photo-box { padding: 0; overflow: hidden; background: #EEF2F5; }
+.med-dose-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.med-dose-photo-fallback { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.med-dose-text { flex: 1; min-width: 0; }
+.med-dose-name { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.med-dose-strength { font-weight: 500; color: var(--text-sub); }
+.med-dose-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+/* แก้ v1.55 (ตามที่ผู้ใช้ขอ — ดูสเปกในไฟล์ "เพิ่มเติม.pdf"): เปลี่ยนจากปุ่มเทาเรียบ "⬜/✅ ทานแล้ว" ตัว
+   เดียวสองสถานะ เป็นป้ายสถานะทรงแคปซูล (pill) ที่ข้อความและสีต่างกันชัดเจนระหว่าง "ยังไม่ถึงเวลาทานยา"
+   (พื้นขาว ขอบ/ตัวอักษรเขียว เชิญชวนให้กด) กับ "ทานยาแล้ว" (พื้นเขียวเต็ม + ✅ ให้ความรู้สึกสำเร็จ) ตรงตาม
+   คำที่ระบุในสเปกทุกตัวอักษร */
+.med-status-pill {
+  border-radius: 999px; padding: 11px 10px; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; flex: 1; min-height: 42px; transition: transform .12s ease, background .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.med-status-pill:active { transform: scale(0.97); }
+.med-status-pill.is-pending {
+  background: #ECFDF5; color: var(--primary-dark); border: 1.5px solid #A7F3D0;
+}
+.med-status-pill.is-taken {
+  background: var(--green); color: #fff; border: 1.5px solid var(--green);
+  box-shadow: 0 4px 12px rgba(34,197,94,.25);
+}
+/* แก้ v1.55: ปุ่มลบเดิมมีแค่ไอคอน "🗑️" ล้วน (ไม่มีคำกำกับ) กดพลาดง่าย/ไม่รู้ความหมายทันที — เพิ่มคำว่า
+   "ลบ" กำกับไว้เสมอตามสเปก ("🗑️ ลบ") พร้อมขยายเป็นปุ่มทรงเดียวกับป้ายสถานะให้กดง่ายขึ้นบนมือถือ */
+.med-dose-stop {
+  border: none; cursor: pointer; flex-shrink: 0;
+  min-width: 56px; min-height: 42px; border-radius: 12px;
+  background: #F3F1ED; color: var(--text-sub);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  transition: background .15s ease, color .15s ease;
+}
+.med-dose-stop-icon { font-size: 14px; line-height: 1; }
+.med-dose-stop-label { font-size: 10px; font-weight: 700; line-height: 1; }
+.med-dose-stop:active, .med-dose-stop:hover { background: #FFE4E6; color: #BE123C; }
+
+/* ============================================================
+   เพิ่ม v1.57: การ์ดยาวันนี้แบบรวมมื้อ (ยา 1 ตัว ทานหลายมื้อ/วัน) — ส่วนหัวการ์ด (รูป/ชื่อ/วิธีใช้/ลบ) แสดงครั้งเดียว
+   ใต้ลงมาเป็นแถวต่อมื้อ: ป้ายเวลา+ช่วงเวลา (สีตามช่วงเวลา เช้า/กลางวัน/เย็น/ก่อนนอน) + ป้ายสถานะ (ใช้ .med-status-pill เดิม)
+   ============================================================ */
+.med-dose-group { border-left-color: var(--primary); }
+.med-group-count {
+  display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
+  background: #F3F1ED; color: var(--text-sub); font-size: 11.5px; font-weight: 700;
+}
+.med-group-count.done { background: #DCFCE7; color: #15803D; }
+/* ไทม์ไลน์แนวตั้งของมื้อยา: rail ซ้าย (จุด + เส้นเชื่อม) / body ขวา (เวลา + ป้ายสถานะ) */
+.med-timeline { display: flex; flex-direction: column; padding: 4px 2px 0; }
+.med-tl-step { display: flex; gap: 12px; position: relative; }
+.med-tl-rail { width: 30px; flex-shrink: 0; display: flex; justify-content: center; position: relative; }
+.med-tl-dot {
+  width: 30px; height: 30px; border-radius: 50%; z-index: 1;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;
+  background: var(--tl-bg); color: var(--tl-ink); box-shadow: 0 0 0 3px #fff;
+  transition: background .25s ease, color .25s ease;
+}
+/* เส้นเชื่อมจากจุดนี้ลงไปหาจุดถัดไป (ไม่มีที่ขั้นสุดท้าย) — ทานแล้วเป็นเส้นเขียวทึบ ยังไม่ทานเป็นเส้นประเทา */
+.med-tl-step:not(:last-child) .med-tl-rail::after {
+  content: ''; position: absolute; top: 30px; bottom: -2px; left: 50%; width: 0;
+  border-left: 2px dashed #D5DCE3; transform: translateX(-1px);
+}
+.med-tl-step.taken:not(:last-child) .med-tl-rail::after { border-left: 3px solid #86E0A8; transform: translateX(-1.5px); }
+.med-tl-body { flex: 1; min-width: 0; padding-bottom: 14px; }
+.med-tl-step:last-child .med-tl-body { padding-bottom: 2px; }
+.med-tl-head { display: flex; align-items: baseline; gap: 8px; margin: 3px 0 6px; }
+.med-tl-time { font-size: 15px; font-weight: 800; color: var(--ink); }
+.med-tl-slot { font-size: 12px; font-weight: 600; color: var(--tl-ink); }
+.med-tl-step .med-status-pill { width: 100%; min-height: 38px; padding: 7px 10px; }
+.med-tl-step.slot-orange { --tl-bg: #FFF3E0; --tl-ink: #B45309; }
+.med-tl-step.slot-green  { --tl-bg: #E6FBF6; --tl-ink: #0F9F91; }
+.med-tl-step.slot-blue   { --tl-bg: #E0F7FA; --tl-ink: #0E7490; }
+.med-tl-step.slot-purple { --tl-bg: #F3EEFF; --tl-ink: #6D28D9; }
+.med-tl-step.taken .med-tl-dot { background: var(--green); color: #fff; }
+.med-tl-step.taken .med-tl-time { color: #15803D; }
+
+/* ============================================================
+   เพิ่ม (ตามที่ผู้ใช้ขอ — "การ์ดยาวันนี้ยาวเกินไปเวลายาเยอะ"): จัดกลุ่มมื้อยาในการ์ด "ยาของฉันวันนี้"
+   ตามช่วงเวลา (เช้า/กลางวัน/เย็น/ก่อนนอน) แทนการ์ดยาวเรียงทีละตัว — แต่ละมื้อพับ/กางได้ (มื้อที่ทานครบ
+   แล้วพับเก็บอัตโนมัติ) พร้อมปุ่ม "ทานยาครบมื้อนี้แล้ว" ติ๊กทีเดียวครบทั้งมื้อ ลดจำนวนครั้งที่ต้องกด และ
+   ทำให้หน้าจอสั้นลงเมื่อมียาหลายตัว — โทนสีอบอุ่น/ละมุนเหมือนการ์ดยาเดิมทุกประการ (ใช้ตัวแปรสีชุดเดียวกัน)
+   ============================================================ */
+.med-slot-group {
+  background: #FFFFFF; border-radius: 16px; padding: 12px;
+  box-shadow: 0 4px 14px rgba(30,41,59,0.05);
+  border-left: 4px solid var(--line);
+  transition: background .25s ease, border-color .25s ease;
+}
+.med-slot-group.slot-orange { border-left-color: var(--orange); }
+.med-slot-group.slot-green  { border-left-color: var(--primary); }
+.med-slot-group.slot-blue   { border-left-color: var(--cyan); }
+.med-slot-group.slot-purple { border-left-color: var(--lavender-strong); }
+.med-slot-group.all-taken { background: #F1FBF7; border-left-color: var(--green); }
+
+.med-slot-head {
+  width: 100%; background: none; border: none; padding: 0; margin: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; text-align: left; font-family: inherit;
+  min-height: 44px; -webkit-tap-highlight-color: transparent;
+}
+.med-slot-dot {
+  width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0; font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(30,41,59,0.04);
+}
+.med-slot-headtext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.med-slot-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.med-slot-time { font-size: 12px; font-weight: 500; color: var(--text-sub); }
+.med-slot-count {
+  align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--text-sub);
+  background: #F3F1ED; border-radius: 999px; padding: 2px 10px;
+}
+.med-slot-count.done { background: #DCFCE7; color: #15803D; }
+.med-slot-chevron {
+  flex-shrink: 0; font-size: 18px; color: var(--text-sub); line-height: 1;
+  transition: transform .2s ease; padding: 4px;
+}
+.med-slot-group.collapsed .med-slot-chevron { transform: rotate(-90deg); }
+
+/* ปุ่ม "ทานยาครบมื้อนี้แล้วทั้งหมด" — ติ๊กทีเดียวครบทั้งมื้อ ยังกดได้แม้พับกลุ่มอยู่ ไม่ต้องกางดูก่อน */
+.med-slot-markall {
+  width: 100%; margin-top: 10px; border-radius: 12px; border: 1.5px dashed #A7F3D0;
+  background: #ECFDF5; color: var(--primary-dark); font-family: inherit;
+  font-size: 12.5px; font-weight: 700; padding: 10px; cursor: pointer; min-height: 40px;
+  transition: transform .12s ease, background .2s ease;
+}
+.med-slot-markall:active { transform: scale(0.98); background: #D6F7EA; }
+.med-slot-markall:disabled { opacity: .7; }
+
+.med-slot-body {
+  display: flex; flex-direction: column; margin-top: 10px;
+}
+.med-slot-group.collapsed .med-slot-body { display: none; }
+
+.med-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 0;
+  border-top: 1px dashed #E8EEF0; transition: opacity .2s ease;
+}
+.med-row:first-child { border-top: none; padding-top: 2px; }
+.med-row.taken .med-row-name, .med-row.taken .med-row-sub { opacity: 0.65; }
+
+/* ----- เพิ่ม v1.95 (ตามที่ผู้ใช้ขอ — แบ่งยา "ก่อนอาหาร/หลังอาหาร" เป็นกิ่งย่อยใต้แต่ละมื้อ): ป้ายหัวข้อ
+   ย่อยกลม ๆ เล็ก ๆ (โทนเดียวกับ .med-slot-count/.term-tag ที่มีอยู่แล้ว) คั่นหน้ากลุ่มยาแต่ละกิ่งภายใน
+   1 มื้อ — กิ่งที่ 2 เป็นต้นไปมีเส้นประคั่นบาง ๆ ด้านบนให้แยกจากกิ่งก่อนหน้าชัดเจน ----- */
+.med-meal-subgroup + .med-meal-subgroup { margin-top: 4px; padding-top: 8px; border-top: 1px dashed #E8EEF0; }
+.med-meal-subgroup-title {
+  display: inline-block; font-size: 11px; font-weight: 800; color: var(--primary-dark);
+  background: #F3F1ED; border-radius: 999px; padding: 3px 10px; margin: 2px 0 4px 2px;
+}
+.med-meal-subgroup .med-row:first-child { border-top: none; padding-top: 2px; }
+
+/* ปุ่มติ๊กกลมเล็กต่อรายยา (ใช้ class .med-status-pill เดิมร่วมด้วยเพื่อผูก event เดียวกัน แต่ปรับทรงเป็นวงกลม) */
+.med-status-pill.med-row-check {
+  flex: 0 0 auto; width: 30px; height: 30px; min-height: unset; padding: 0;
+  border-radius: 50%; font-size: 15px; font-weight: 900;
+}
+.med-status-pill.med-row-check.is-pending { background: #FFFFFF; color: transparent; border: 2px solid #CBD5E1; }
+.med-status-pill.med-row-check.is-taken { background: var(--green); color: #fff; border: 2px solid var(--green); }
+
+.med-dose-icon.med-row-icon { width: 34px; height: 34px; font-size: 15px; border-radius: 10px; }
+
+.med-row-text { flex: 1; min-width: 0; }
+.med-row-name { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.med-row-sub {
+  font-size: 11.5px; color: var(--text-sub); margin-top: 2px; line-height: 1.4;
+}
+
+.med-dose-stop.med-dose-stop-sm {
+  min-width: 30px; min-height: 30px; width: 30px; height: 30px; border-radius: 10px;
+}
+.med-dose-stop-sm .med-dose-stop-icon { font-size: 13px; }
+
+/* ============================================================
+   เพิ่ม v1.16: ปฏิทินนัดหมายแบบ Visual Anchor (ไอคอน+สีบนวันที่)
+   ============================================================ */
+.cal-panel { padding: 14px; margin-top: 4px; }
+.cal-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+/* แก้ v1.22: เดิม .cal-title เป็นแค่ข้อความ "เดือน ปี" อ่านอย่างเดียว เลื่อนได้ทีละเดือนผ่านปุ่ม ‹ ›
+   เท่านั้น เปลี่ยนเป็น dropdown 2 อัน (เดือน/ปี) ให้กดเลือกข้ามไปเดือน-ปีไหนก็ได้ในทีเดียว */
+.cal-title-select { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; min-width: 0; }
+.cal-select {
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 7px 8px;
+  min-height: 36px;
+  max-width: 50%;
+}
+.cal-nav {
+  width: 34px; height: 34px; border-radius: 10px; border: none; flex: none;
+  background: var(--sky); color: var(--text-main); font-size: 17px; cursor: pointer;
+}
+.cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--text-sub); margin-bottom: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  aspect-ratio: 1; border: none; background: transparent; border-radius: 10px;
+  font-size: 12.5px; color: var(--text-main); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; cursor: default; position: relative;
+}
+.cal-cell.empty { visibility: hidden; }
+.cal-cell.is-today { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cal-cell.has-appt { cursor: pointer; }
+.cal-cell.appt-upcoming { background: #FFE4E6; }
+.cal-cell.appt-done { background: #F1F5F9; color: var(--text-sub); }
+.cal-dot { font-size: 11px; line-height: 1; }
+.cal-filter-chip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--lavender); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 10px;
+}
+.cal-filter-chip button { border: none; background: none; color: var(--lavender-strong); font-weight: 700; cursor: pointer; }
+
+/* ============================================================
+   เพิ่ม v1.31: แท็บสลับมุมมองนัดหมาย (ปฏิทิน / การ์ด) + มุมมองการ์ด
+   ============================================================ */
+.view-tabs { display: flex; gap: 8px; margin: 4px 0 14px; }
+.view-tab {
+  flex: 1; text-align: center; padding: 11px 0; border-radius: 14px; border: none;
+  background: var(--white); color: var(--text-sub); font-weight: 700; font-size: 13.5px;
+  font-family: inherit; box-shadow: 0 4px 12px rgba(30,41,59,.05); cursor: pointer;
+}
+.view-tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  color: #fff; box-shadow: 0 8px 20px rgba(20,184,166,.28);
+}
+
+/* เพิ่ม v1.31: ตัวเลือกปี เดิมใช้ธีมเข้ม (#14161F) ตามภาพอ้างอิง แต่โดดออกจากธีมหลักของแอป
+   (โทนพาสเทล/เทียล) มากเกินไป — แก้ v1.39: เปลี่ยนมาใช้โทนสีเดียวกับธีมแอปแทน
+   เพื่อกรองนัดหมายทีละปี ใช้ปี พ.ศ. ให้สอดคล้องกับส่วนอื่นของแอป (ปฏิทินเดิมก็ใช้ พ.ศ.) */
+.year-nav {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  background: var(--sky); border: 1px solid var(--line); border-radius: 20px;
+  padding: 14px 18px; margin-bottom: 14px;
+}
+.year-nav-btn {
+  width: 46px; height: 46px; border-radius: 14px; border: none; flex: none;
+  background: var(--white); color: var(--primary-dark); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(30,41,59,.06);
+}
+.year-nav-btn:active { background: var(--mint); }
+.year-nav-year { color: var(--primary-dark); font-size: 24px; font-weight: 800; letter-spacing: 0.5px; min-width: 84px; text-align: center; }
+
+/* ============================================================
+   เพิ่ม (ตามที่ผู้ใช้ขอ — จากภาพหน้าจอ "ประวัติการรักษา"): การ์ดประวัติการรักษาแบบใหม่ ให้น่ามอง/น่าอ่าน/
+   ทันสมัย/สมูท/สบายตากว่า .list-item ธรรมดาเดิม — ไอคอนหมอในป้ายวงกลมพื้นมินต์อ่อน (เข้าธีม), จัดลำดับชั้น
+   ข้อมูลชัดเจน (ชื่ออาการ/วินิจฉัยตัวหนาใหญ่สุด → วันที่+รพ.+แผนก สีจาง → ชื่อแพทย์แยกบรรทัดเด่นด้วยสีหลัก),
+   ลูกศร › บอกว่ากดดูรายละเอียดได้ (affordance ชัดกว่าการ์ดเปล่า ๆ เดิม), มุมโค้งมนกว่า + เงานุ่มกว่าเดิมเล็ก
+   น้อย ให้ความรู้สึก "การ์ดข้อมูลสุขภาพ" มากกว่าลิสต์ทั่วไป
+   ============================================================ */
+.treat-card {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--white); border-radius: 18px; padding: 14px 14px 14px 16px;
+  margin-bottom: 12px; box-shadow: 0 6px 18px rgba(30,41,59,.06);
+  border-left: 4px solid var(--primary); cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.treat-card:active { transform: scale(0.98); box-shadow: 0 3px 10px rgba(30,41,59,.07); }
+.treat-card-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; margin-top: 1px;
+  background: var(--sky); display: flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.treat-card-body { flex: 1; min-width: 0; }
+.treat-card-title { font-weight: 700; font-size: 15px; color: var(--ink); line-height: 1.35; margin-bottom: 5px; }
+.treat-card-meta { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+.treat-card-doctor { font-size: 12.5px; color: var(--primary-dark); font-weight: 600; margin-top: 4px; }
+.treat-card-arrow { align-self: center; font-size: 22px; color: var(--soft); flex-shrink: 0; line-height: 1; }
+
+.appt-card-section-label { font-size: 13px; font-weight: 700; color: var(--text-sub); margin: 16px 0 8px; }
+.appt-card {
+  background: var(--white); border-radius: 16px; padding: 16px; margin-bottom: 10px;
+  box-shadow: 0 6px 18px rgba(30,41,59,.05); border-left: 4px solid var(--coral); cursor: pointer;
+}
+.appt-card.done { border-left-color: var(--soft); }
+.appt-card.cancelled { border-left-color: #CBD5E1; opacity: .7; }
+
+/* ============================================================
+   เพิ่ม v1.16: Wellness Journey (การ์ดต้นไม้สุขภาพในหน้า Timeline)
+   ============================================================ */
+.wellness-card { display: flex; align-items: center; gap: 14px; }
+.wellness-icon { font-size: 40px; flex-shrink: 0; }
+.wellness-text { font-size: 13px; line-height: 1.5; color: var(--text-main); }
+
+/* ============================================================
+   Header -- section / New
+   ============================================================ */
+
+.header{
+  padding:14px 16px 10px;
+  background:linear-gradient(135deg,#E9FBF8 0%,#F6F3FF 55%,#FFF7F1 100%);
+  /* เพิ่ม v1.30: ตรึงเฮดเดอร์ไว้บนสุดตลอดเวลาเลื่อนหน้าจอ (ทุกหน้าที่ใช้ topbar()/renderHome()
+     เพราะทั้งสองจุดใช้คลาส .header เดียวกัน) — ต้องมีพื้นหลังทึบ/ไล่สีกำกับไว้แล้ว (มีอยู่แล้วด้านบน)
+     ไม่งั้นเนื้อหาที่เลื่อนผ่านจะโปร่งทะลุเฮดเดอร์ */
+  position: sticky;
+  top: 0;
+  z-index: 25;
+}
+/* แก้ v1.20: เดิมการ์ด/เนื้อหาแรกของแต่ละหน้าชิดเฮดเดอร์เกินไป (โดยเฉพาะ Timeline และ
+   นัดหมายทั้งหมดที่มีปฏิทิน) เพิ่มระยะห่างให้ทุกหน้าอัตโนมัติ เพราะเฮดเดอร์เป็นลูกตัวแรกของ
+   #appRoot เสมอ ไม่ต้องไปเติม margin ทีละหน้า */
+.header + * { margin-top: 16px; }
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-icon{
+  width:46px;height:46px;border-radius:15px;
+  display:grid;place-items:center;color:white;font-size:24px;
+  background:linear-gradient(145deg,var(--primary),var(--cyan));
+  box-shadow:0 8px 18px rgba(20,184,166,.2);
+}
+.brand-title{font-size:17px;font-weight:700;line-height:1.2}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:8px}
+// สีปุ่ม ใช้อันนี้
+.icon-btn{
+  width:42px;height:42px;border-radius:14px;background:var(--sky);
+  color:var(--ink);box-shadow:0 5px 16px rgba(30,41,59,.06) ; position:relative;
+ 
+}
+.badge-dot{
+  position:absolute;right:8px;top:7px;width:8px;height:8px;
+  border-radius:50%;background:var(--coral);border:2px solid white;
+}
+
+/* Greeting */
+.hero{
+  margin:6px 16px 0;padding:17px;
+  border-radius:26px;color:white;overflow:hidden;
+  background:linear-gradient(135deg,#14B8A6,#06B6D4 60%,#7C6CE8);
+  box-shadow:0 14px 30px rgba(20,184,166,.18);
+  position:relative;
+}
+.hero:after{
+  content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+  right:-55px;top:-65px;background:rgba(255,255,255,.12);
+}
+.hero-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px}
+.hero h1{font-size:20px;margin:0 0 3px;font-weight:700;line-height:1.3}
+.hero h1 .hero-status{display:inline-block;margin-top:2px;font-size:.86em;letter-spacing:.4px}
+.hero p{margin:0;color:rgba(255,255,255,.9);font-size:13px}
+.hero-emoji{font-size:40px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.1))}
+.status{
+  position:relative;z-index:1;margin-top:12px;padding:10px 12px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;display:flex;align-items:center;gap:10px;font-size:12px;
+}
+.status b{font-size:14px}
+
+
+/* Quick actions */
+.section{padding:13px 16px 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-size:15px;font-weight:700}
+.section-link{font-size:12px;color:var(--primary-dark);font-weight:600}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick{
+  min-height:78px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:12px 5px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:7px;box-shadow:var(--shadow);
+  color:var(--ink);transition:.18s;
+}
+.quick:active{transform:scale(.97)}
+.quick-icon{width:36px;height:36px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.q-teal{background:#E7FAF6}.q-purple{background:#F0EAFE}.q-orange{background:#FFF1DA}.q-blue{background:#E9F2FF}
+.quick span{font-size:10px;font-weight:600;text-align:center;line-height:1.25}
+
+/* ============================================================
+   เพิ่ม v1.127: เมนู "🌸 รอบเดือน" (ระยะ 1) — ปฏิทิน/การ์ดสถานะ/สรุป
+   ใช้สีชมพู-ม่วงตายตัว (สีมีความหมาย: แดง=มีประจำเดือน, ม่วง=เจริญพันธุ์/ตกไข่) เหมือนกันทั้ง 2 ธีม
+   ส่วนพื้นการ์ด/ตัวอักษร/เส้นขอบอ้างอิง variable ของธีม
+   ============================================================ */
+.cyc-status{display:flex;gap:14px;align-items:center;padding:16px 18px;margin:0 0 12px;border-radius:var(--radius,22px);
+  background:linear-gradient(135deg,#FFF1F4,#F7EEFF);border:1px solid #F9D5DE;box-shadow:var(--shadow)}
+.cyc-status-icon{font-size:34px;line-height:1;flex:0 0 auto}
+.cyc-status-title{font-weight:800;font-size:18px;color:var(--ink);line-height:1.3}
+.cyc-status-sub{font-size:13.5px;color:var(--text-sub,#64748B);margin-top:4px;line-height:1.45}
+.cyc-status-period{background:linear-gradient(135deg,#FFE4E8,#FFF1F4);border-color:#FBB6C4}
+.cyc-status-warn{background:linear-gradient(135deg,#FFF4DB,#FFF9EC);border-color:#F6D58E}
+.cyc-status-empty{background:var(--card,#fff);border-color:var(--line,#E8EEF0)}
+.cyc-actions{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.cyc-actions .btn,.cyc-day-actions .btn{margin:0}
+.btn.cyc-btn-main,.btn.primary.cyc-btn-main{background:linear-gradient(135deg,#F43F5E,#EC4899);border-color:transparent;color:#fff}
+.cyc-panel{margin-bottom:12px}
+.cyc-panel-title{font-weight:800;font-size:15.5px;color:var(--ink);margin-bottom:10px}
+.cyc-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cyc-nav-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line,#E8EEF0);background:var(--card,#fff);
+  font-size:24px;line-height:1;color:var(--ink);cursor:pointer;font-family:inherit}
+.cyc-nav-btn:active{transform:scale(.95)}
+.cyc-cal-title{flex:1;min-height:44px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer}
+.cyc-weekdays,.cyc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cyc-weekdays span{text-align:center;font-size:12px;font-weight:700;color:var(--text-sub,#64748B);padding:4px 0}
+.cyc-cell{min-height:42px;aspect-ratio:1/1;border:0;border-radius:12px;background:transparent;color:var(--ink);
+  font-family:inherit;font-size:15px;display:grid;place-items:center;padding:0;cursor:pointer;position:relative}
+.cyc-cell-empty{pointer-events:none}
+.cyc-period{background:#F43F5E;color:#fff;font-weight:800}
+.cyc-pred-period{background:#FFE4E8;color:#BE123C;box-shadow:inset 0 0 0 1.5px #FB7185;font-weight:700}
+.cyc-fertile{background:#EDE9FE;color:#6D28D9;font-weight:700}
+.cyc-ovu{background:#8B5CF6;color:#fff;font-weight:800}
+.cyc-today{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.cyc-today.cyc-pred-period{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.cyc-selected{outline:3px solid rgba(236,72,153,.35);outline-offset:1px}
+.cyc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--text-sub,#64748B)}
+.cyc-legend span{display:inline-flex;align-items:center;gap:6px}
+.cyc-dot{width:14px;height:14px;border-radius:5px;display:inline-block}
+.cyc-dot-period{background:#F43F5E}
+.cyc-dot-pred{background:#FFE4E8;box-shadow:inset 0 0 0 1.5px #FB7185}
+.cyc-dot-fertile{background:#EDE9FE;box-shadow:inset 0 0 0 1px #C4B5FD}
+.cyc-dot-ovu{background:#8B5CF6}
+.cyc-day-detail{margin-top:14px;padding:12px 14px;border-radius:16px;background:#FFF7F9;border:1px solid #FBE1E8}
+.cyc-day-head{font-weight:800;font-size:15px;color:var(--ink);margin-bottom:6px}
+.cyc-today-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+.cyc-day-line{font-size:14px;color:var(--ink);padding:2px 0}
+.cyc-day-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cyc-stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line,#E8EEF0);font-size:14.5px}
+.cyc-stat-row span{color:var(--text-sub,#64748B)}
+.cyc-stat-row b{color:var(--ink);text-align:right}
+.cyc-stat-sub{font-size:12.5px;color:var(--text-sub,#64748B);padding:4px 0 2px;line-height:1.45}
+.cyc-note-warn{margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFF4DB;color:#92400E;font-size:13px;line-height:1.45}
+.cyc-disclaimer{margin:14px 2px 24px;font-size:12.5px;line-height:1.6;color:var(--text-sub,#64748B)}
+.cyc-hist-item{cursor:pointer}
+
+/* เพิ่ม v1.128: รอบเดือน ระยะ 2 — บันทึกรายวัน + การ์ดหน้าแรก (สีชมพู/ม่วงตายตัวเหมือนระยะ 1) */
+.cyc-cell.cyc-logged::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#EC4899}
+.cyc-period.cyc-logged::after,.cyc-ovu.cyc-logged::after{background:#fff}
+.cyc-dot-log{width:7px;height:7px;border-radius:50%;background:#EC4899;margin:0 3.5px}
+.btn.cyc-btn-log{background:#FFF1F4;border-color:#F9D5DE;color:#BE123C;font-weight:700}
+.cyc-log-box{margin:8px 0 2px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #FBE1E8}
+.cyc-log-title{font-weight:800;font-size:13.5px;color:#BE123C;margin-bottom:4px}
+.cyc-med-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cyc-med-chip{border:1px solid #F9D5DE;background:#FFF7F9;color:var(--ink);border-radius:99px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+.cyc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cyc-chip{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line,#E8EEF0);background:var(--card,#fff);color:var(--ink);font-family:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.cyc-chip:active{transform:scale(.97)}
+.cyc-chip.on{background:#FFE4E8;border-color:#F43F5E;color:#BE123C;font-weight:700}
+.cyc-chip-med.on{background:#EDE9FE;border-color:#8B5CF6;color:#6D28D9}
+.cyc-pain-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cyc-pain-btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line,#E8EEF0);background:var(--card,#fff);color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.cyc-pain-btn:active{transform:scale(.95)}
+.cyc-pain-btn.on.cyc-pain-low{background:#DCFCE7;border-color:#22C55E;color:#166534}
+.cyc-pain-btn.on.cyc-pain-mid{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.cyc-pain-btn.on.cyc-pain-high{background:#FFE4E8;border-color:#F43F5E;color:#BE123C}
+.cyc-pain-lbl{font-weight:700;color:#BE123C}
+.cyc-more{margin:4px 0 14px;border:1px dashed #F9D5DE;border-radius:14px;padding:4px 12px 2px}
+.cyc-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.cyc-home-card{padding:14px 16px;border-radius:var(--radius,22px);background:linear-gradient(135deg,#FFF1F4,#F7EEFF);border:1px solid #F9D5DE;box-shadow:var(--shadow);cursor:pointer}
+.cyc-home-line{font-weight:800;font-size:16px;color:var(--ink);line-height:1.4;margin-bottom:10px}
+.cyc-home-card .btn{margin:0}
+
+/* เพิ่ม v1.129: กราฟความยาวรอบเดือน (SVG) — สีชมพูตายตัวเหมือนส่วนอื่นของรอบเดือน */
+.cyc-ch-svg{width:100%;height:auto;display:block;-webkit-tap-highlight-color:transparent}
+.cyc-ch-band{fill:#FCE7F3;opacity:.7}
+.cyc-ch-grid{stroke:var(--line,#E8EEF0);stroke-width:1}
+.cyc-ch-ytxt,.cyc-ch-xtxt{font-size:9.5px;fill:var(--text-sub,#64748B);font-family:inherit}
+.cyc-ch-val{font-size:11px;font-weight:700;fill:var(--ink);font-family:inherit}
+.cyc-ch-val-sel{fill:#BE185D}
+.cyc-ch-bar{fill:#F472B6}
+.cyc-ch-bar-off{fill:#CBD5E1}
+.cyc-ch-bar-sel{fill:#EC4899;stroke:#BE185D;stroke-width:2}
+.cyc-ch-hit{fill:transparent;cursor:pointer}
+.cyc-ch-avg{stroke:#8B5CF6;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.cyc-ch-tabs{display:flex;gap:8px;margin:0 0 10px}
+.cyc-ch-tab{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line,#E8EEF0);background:var(--card,#fff);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.cyc-ch-tab.active{background:#FFE4EF;border-color:#F9A8D4;color:#BE185D}
+.cyc-ch-legend{margin-top:6px}
+.cyc-dot-ch-bar{background:#F472B6}
+.cyc-dot-ch-off{background:#CBD5E1}
+.cyc-dot-ch-band{background:#FCE7F3;box-shadow:inset 0 0 0 1px #F9A8D4}
+.cyc-ch-avg-key{display:inline-block;width:18px;height:0;border-top:2px dashed #8B5CF6}
+.cyc-ch-detail{margin-top:10px;padding:10px 12px;border-radius:14px;background:#FFF7F9;border:1px solid #FBE1E8;font-size:14px;line-height:1.55;color:var(--ink)}
+.cyc-ch-off-note{margin-top:6px;font-size:12.5px;color:#92400E;line-height:1.45}
+
+/* ============================================================
+   เพิ่ม v1.138
+   - .med-gallery-cta : ปุ่มคลังรูปยา (หน้ายาของฉัน) ทำเป็นการ์ดไล่สีเด่น
+   - .notes-blur-toggle / .notes-blur : ปุ่มสลับ ปกติ/เบลอ ข้อความในหน้าโน้ต
+   - .hist-filter-label : ป้ายหัวแถวตัวกรอง (สถานที่ / แผนก) ในหน้าประวัติการรักษา
+   ============================================================ */
+.med-gallery-cta{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 14px;padding:14px 16px;border:0;border-radius:20px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;background:linear-gradient(135deg,#7C3AED 0%,#DB2777 100%);box-shadow:0 10px 24px rgba(124,58,237,.30);position:relative;overflow:hidden;animation:medCtaGlow 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.med-gallery-cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:medCtaShine 4.5s ease-in-out infinite;pointer-events:none}
+.med-gallery-cta:active{transform:scale(.985)}
+.med-gallery-cta-ico{flex:0 0 52px;height:52px;border-radius:16px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:28px}
+.med-gallery-cta-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.med-gallery-cta-title{font-size:18px;font-weight:700;line-height:1.25}
+.med-gallery-cta-sub{font-size:12.5px;opacity:.95;line-height:1.35}
+.med-gallery-cta-go{flex:0 0 auto;background:#fff;color:#7C3AED;font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;white-space:nowrap}
+@keyframes medCtaGlow{0%,100%{box-shadow:0 10px 24px rgba(124,58,237,.28)}50%{box-shadow:0 12px 32px rgba(219,39,119,.46)}}
+@keyframes medCtaShine{0%,60%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.med-gallery-cta,.med-gallery-cta::after{animation:none}}
+
+.notes-blur-toggle{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:#EEF2F4;border-radius:14px}
+.notes-blur-toggle .nbt-btn{flex:1;border:0;background:transparent;padding:9px 8px;border-radius:11px;font-family:inherit;font-size:14px;font-weight:600;color:var(--text-sub);cursor:pointer;min-height:40px}
+.notes-blur-toggle .nbt-btn.active{background:#fff;color:var(--primary-dark);box-shadow:0 2px 8px rgba(30,41,59,.12)}
+.notes-blur .note-card .kb-card-title,.notes-blur .note-card .kb-card-sub{filter:blur(7px);-webkit-user-select:none;user-select:none;transition:filter .2s}
+
+.hist-filter-label{font-size:12.5px;font-weight:700;color:var(--text-sub);margin:6px 0 4px}
+.med-filter-tab.is-empty{opacity:.45}
+
+/* ============================================================
+   เพิ่ม v1.139 : ค่าใช้จ่าย (.exp-*)
+   ============================================================ */
+.exp-panel{background:#F8FBFA;border:1.5px solid var(--line,#E8EEF0);border-radius:18px;padding:14px;margin:6px 0 14px}
+.exp-panel-title{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--text-main)}
+.exp-optional{font-weight:500;font-size:12.5px;color:var(--text-sub)}
+.exp-oop{font-weight:700;font-size:14px;color:var(--primary-dark);margin:2px 0 4px}
+.exp-hero{background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border-radius:22px;padding:18px 18px 16px;margin:8px 0 12px;box-shadow:0 10px 24px rgba(20,184,166,.22)}
+.exp-hero-label{font-size:13px;opacity:.95}
+.exp-hero-amt{font-size:34px;font-weight:700;line-height:1.2;margin:2px 0}
+.exp-hero-cmp{display:inline-block;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;margin-top:4px}
+.exp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.exp-card{background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:16px;padding:10px 10px 9px}
+.exp-card.warn{border-color:#FCD34D;background:#FFFBEB}
+.exp-card-label{font-size:11.5px;color:var(--text-sub);font-weight:600}
+.exp-card-amt{font-size:16px;font-weight:700;color:var(--text-main);margin-top:3px;word-break:break-word}
+.exp-card-sub{font-size:11px;color:var(--text-sub)}
+.exp-section-title{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--text-main)}
+.exp-chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding:4px 2px 0;background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:16px}
+.exp-bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center}
+.exp-bar-val{font-size:9px;color:var(--text-sub);height:12px;line-height:12px;white-space:nowrap}
+.exp-bar-track{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.exp-bar{width:70%;max-width:18px;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden}
+.exp-bar-cov{display:block;background:#C4B5FD}
+.exp-bar-oop{display:block;background:var(--primary)}
+.exp-bar-lbl{font-size:9px;color:var(--text-sub);height:16px;line-height:16px;white-space:nowrap}
+.exp-legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--text-sub);margin:6px 0 2px}
+.exp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.exp-legend .lg-oop{background:var(--primary)}
+.exp-legend .lg-cov{background:#C4B5FD}
+.exp-row{background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.exp-row-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.exp-row-name{font-weight:600;font-size:14px;min-width:0;word-break:break-word}
+.exp-row-n{font-weight:500;color:var(--text-sub);font-size:12px}
+.exp-row-amt{font-weight:700;font-size:14px;white-space:nowrap}
+.exp-row-bar{height:6px;background:#EEF2F4;border-radius:99px;margin:7px 0 4px;overflow:hidden}
+.exp-row-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--grad-start),var(--grad-end));border-radius:99px}
+.exp-row-sub{font-size:11.5px;color:var(--text-sub)}
+.exp-item{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.exp-item-ico{flex:0 0 38px;height:38px;border-radius:12px;background:#F0FDFA;display:flex;align-items:center;justify-content:center;font-size:20px}
+.exp-item-body{flex:1;min-width:0}
+.exp-item-title{font-weight:600;font-size:14px;word-break:break-word}
+.exp-item-sub{font-size:11.5px;color:var(--text-sub);margin-top:2px}
+.exp-item-amt{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}
+.exp-item-oop{font-weight:500;font-size:11px;color:var(--text-sub)}
+.exp-done-btn{display:block;margin:6px 0 0 auto;border:0;border-radius:999px;background:#DCFCE7;color:#166534;font-family:inherit;font-weight:700;font-size:12px;padding:6px 10px;cursor:pointer}
+.exp-hero-cmp.up{background:rgba(255,255,255,.3)}
+.exp-defent{margin-top:22px;padding-top:14px;border-top:1.5px dashed var(--line,#E8EEF0)}
+.exp-defent label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+
+/* เพิ่ม v1.140 : ปุ่มดูใบเสร็จในรายการค่าใช้จ่าย */
+.exp-rc-btn{display:block;margin:6px 0 0 auto;border:0;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-family:inherit;font-weight:700;font-size:12px;padding:6px 10px;cursor:pointer}
+
+/* เพิ่ม v1.142 : ตัวเลือกยาสำหรับ "เบิกซ้ำยาเดิม" */
+.refill-panel{max-width:420px;width:calc(100% - 32px);height:auto;max-height:86vh;border-radius:22px;display:flex;flex-direction:column}
+.refill-search{width:100%;box-sizing:border-box;margin-bottom:8px}
+.refill-list{overflow-y:auto;flex:1;min-height:120px;margin:8px 0 10px}
+.refill-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line,#E8EEF0);border-radius:14px;margin-bottom:8px;background:#fff;cursor:pointer}
+.refill-row.sel{border-color:var(--primary);background:#F0FDFA}
+.refill-row input{flex:0 0 20px;width:20px;height:20px;margin-top:2px}
+.refill-body{flex:1;min-width:0}
+.refill-name{font-weight:700;font-size:14px;word-break:break-word}
+.refill-sub{font-size:12px;color:var(--text-sub);margin-top:2px}
+.refill-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEF2F4;color:var(--text-sub);vertical-align:1px}
+.refill-badge.on{background:#DCFCE7;color:#166534}
+
+/* เพิ่ม v1.154 : เมนู "ค่าไต" — สีของระยะ (G1–G5 / A1–A3) กำหนดแบบ inline จาก Client.html (KD_GFR_STAGES_) ที่นี่เป็นเฉพาะโครงสร้าง */
+.kd-hero{border:2px solid;border-radius:22px;padding:16px 16px 14px;margin:8px 0 10px}
+.kd-hero-empty{background:#F8FBFA;border-color:var(--line,#E8EEF0);color:var(--text-main)}
+.kd-hero-top{font-size:13px;opacity:.9}
+.kd-hero-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.kd-hero-lbl{font-weight:700;font-size:15px}
+.kd-hero-val{font-size:46px;font-weight:800;line-height:1.05}
+.kd-hero-unit{font-size:12px;opacity:.85;line-height:1.4}
+.kd-badges{display:flex;flex-wrap:wrap;gap:6px}
+.kd-badge{display:inline-block;border:1.5px solid;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13.5px;line-height:1.35}
+.kd-badge.small{font-size:12.5px;padding:3px 10px}
+.kd-hero-sub{font-size:13px;margin-top:8px;font-weight:600}
+.kd-hero-advice{font-size:14px;line-height:1.6;margin-top:10px}
+.kd-note-line{font-size:13px;font-weight:700;margin-top:10px}
+.kd-warn,.kd-good{border:1.5px solid;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin:8px 0}
+.kd-warn{background:#FFF7ED;border-color:#FDBA74;color:#9A3412}
+.kd-good{background:#ECFDF5;border-color:#A7F3D0;color:#166534}
+.kd-section-title{font-weight:700;font-size:15px;margin:20px 0 8px;color:var(--text-main)}
+.kd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.kd-chip{flex:1 1 calc(50% - 8px);min-width:140px;border:1.5px solid;border-radius:14px;padding:9px 11px}
+.kd-chip-label{font-size:12px;opacity:.9}
+.kd-chip-val{font-size:21px;font-weight:800;line-height:1.25}
+.kd-chip-val small{font-size:11px;font-weight:500}
+.kd-chip-flag{font-size:12.5px;font-weight:700}
+.kd-chip-ref{font-size:11.5px;opacity:.8}
+.kd-chart{background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:16px;padding:8px}
+.kd-chart svg{display:block;width:100%;height:auto}
+.kd-stage-row{display:flex;align-items:center;gap:10px;border:1.5px solid;border-radius:14px;padding:9px 12px;margin-bottom:8px}
+.kd-stage-row.current{box-shadow:0 0 0 3px rgba(15,23,42,.18)}
+.kd-stage-code{flex:0 0 auto;min-width:46px;text-align:center;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:5px 0}
+.kd-stage-body{flex:1;min-width:0}
+.kd-stage-name{font-weight:700;font-size:14px;word-break:break-word}
+.kd-stage-range{font-size:12.5px;color:var(--text-sub)}
+.kd-stage-n{flex:0 0 auto;text-align:right;font-weight:700;font-size:13px;white-space:nowrap}
+.kd-stage-now{display:block;font-size:11.5px;font-weight:700}
+.kd-item{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line,#E8EEF0);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.kd-item-badge{flex:0 0 auto;min-width:46px;text-align:center;font-weight:800;font-size:13px;border:1.5px solid;border-radius:10px;padding:6px 0}
+.kd-item-body{flex:1;min-width:0}
+.kd-item-title{font-weight:600;font-size:14px;word-break:break-word}
+.kd-item-sub{font-size:12.5px;color:var(--text-sub);margin-top:2px;word-break:break-word}
+.kd-item-val{flex:0 0 auto;text-align:right;font-weight:800;font-size:19px}
+.kd-item-val small{display:block;font-size:11px;font-weight:500;color:var(--text-sub)}
+.kd-profile{margin-top:22px;padding-top:14px;border-top:1.5px dashed var(--line,#E8EEF0)}
+.kd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kd-preview{border:1.5px dashed var(--line,#CBD5E1);border-radius:14px;padding:10px 12px;margin:4px 0 14px}
+.kd-preview:empty{display:none}
+.kd-preview-title{font-weight:700;font-size:13px;margin-bottom:6px;color:var(--text-sub)}
+.kd-preview-row{margin:4px 0}
+.kd-preview-src{font-size:12px;color:var(--text-sub);margin-left:6px}
+.kd-ref{margin-top:16px;border:1.5px solid var(--line,#E8EEF0);border-radius:14px;padding:10px 12px;background:#fff}
+.kd-ref summary{cursor:pointer;font-weight:700;font-size:14px}
+.kd-ref-body{font-size:13px;line-height:1.65;margin-top:8px;color:var(--text-main)}
+.kd-disclaimer{font-size:12.5px;color:var(--text-sub);line-height:1.6;margin:14px 0}
+</style>
