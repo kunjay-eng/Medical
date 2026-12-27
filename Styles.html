@@ -2147,20 +2147,33 @@ html.dark .blog{background:#172544!important}
 html.dark .blog mark{background:#172544!important}
 </style>
 <style>
-/* v1.195: ปฏิทินตามธีมตัวอย่าง Aurora Care */
+/* v1.196: ปฏิทินตามธีม Aurora Care */
 .cal-panel,.cal-panel button,.cal-panel select{font-family:'IBM Plex Sans Thai',system-ui,sans-serif!important}
 .cal-select{border:0!important;background:transparent!important;font-size:18px!important;font-weight:700!important;padding:4px!important}
 .cal-nav{width:44px;height:44px;border-radius:50%!important;background:var(--white)!important;box-shadow:var(--shadow)}
 .cal-weekdays{font-size:13px!important;font-weight:700;gap:5px}.cal-grid{gap:5px!important}
-.cal-panel .cal-cell{aspect-ratio:auto!important;min-height:46px;padding:0;border-radius:14px!important;font-size:13.333px!important;font-weight:500!important;background:rgba(37,99,201,.07)!important;color:var(--text-main)!important;box-shadow:none!important;cursor:pointer!important}
+.cal-panel .cal-cell{aspect-ratio:auto!important;min-height:48px;padding:0 0 9px;border-radius:14px!important;font-size:13.333px!important;font-weight:500!important;background:rgba(37,99,201,.07)!important;color:var(--text-main)!important;box-shadow:none!important;cursor:pointer!important}
 .cal-panel .cal-cell.is-today{box-shadow:inset 0 0 0 1.5px #2563c9!important}
 .cal-panel .cal-cell.sel{background:linear-gradient(120deg,#0b7f73,#2563c9 60%,#7c6be8)!important;color:#fff!important}
 html.dark .cal-panel .cal-cell:not(.sel){background:rgba(110,168,255,.12)!important}
-.cal-bars{bottom:5px!important}.cal-bars i{width:16px!important}
-.cal-panel .sel .cal-bars i{background:#fff!important}
-.cal-legend .lg{width:14px!important;height:5px!important;border:0!important;vertical-align:2px!important}
-.cal-legend .a{background:#2563c9}.cal-legend .t{background:#7c6be8}.cal-legend .z{background:#b45309}
-.cal-legend-wrap{border-top:0!important}
-.cal-day{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:15px;min-height:44px}
-.cal-day button{flex:none;min-height:44px;border:0;border-radius:999px;padding:6px 14px;font-weight:700;background:var(--white);color:var(--text-main);box-shadow:var(--shadow)}
+.a{--k:#2563c9;--l:#b9d0f5}.m{--k:#0b7f73;--l:#a7e3d8}.t{--k:#7c6be8;--l:#d3ccf8}.z{--k:#b45309;--l:#f6d3a6}.x{--k:#56677f;--l:#cfd6e0}
+.cal-bars{bottom:7px!important;gap:4px!important}
+.cal-panel .cal-bars i{width:8px!important;height:4px;border-radius:4px;background:var(--k)!important;box-shadow:1.5px 1.5px 0 var(--l)}
+.cal-panel .sel .cal-bars i{box-shadow:0 0 0 1.5px #fff}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px}
+.cal-foot .cal-legend{flex-wrap:nowrap!important;gap:10px!important;font-size:12px;white-space:nowrap}
+.cal-panel .cal-legend .lg{width:12px!important;height:5px!important;border:0!important;background:var(--k)!important;box-shadow:2px 2px 0 var(--l);vertical-align:2px!important;margin-right:6px}
+.cal-menu{position:relative;flex:none}
+.cal-menu summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer}.cal-menu summary::-webkit-details-marker{display:none}
+.cal-menu summary .dr{width:22px;height:22px}
+.cal-menu-list{position:absolute;right:0;bottom:48px;z-index:20;background:var(--white);border-radius:16px;box-shadow:var(--shadow);padding:6px;white-space:nowrap}
+.cal-menu-list button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:var(--text-main);font-size:15px;font-weight:700;padding:0 14px}
+.cal-menu-list .dr{width:22px;height:22px}
+.cal-panel .dr{filter:drop-shadow(1.5px 1.5px 0 rgba(45,212,191,.55))}
+.cal-rule{border:0;height:3px;border-radius:3px;margin:10px 4px 14px 0;background:linear-gradient(120deg,#0b7f73,#2563c9 60%,#7c6be8);box-shadow:3px 3px 0 rgba(124,107,232,.22)}
+.cal-row{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin-bottom:8px;padding:8px 10px 8px 18px;border:0;border-radius:14px;background:rgba(37,99,201,.06);color:var(--text-main);font-size:14px;text-align:left}
+.cal-row::before{content:"";position:absolute;left:4px;top:8px;bottom:10px;width:5px;border-radius:5px;background:var(--k);box-shadow:3px 3px 0 var(--l)}
+.cal-row b{white-space:nowrap}.cal-row .dr{flex:none;width:18px;height:18px;color:var(--k)}
+.cal-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-row em{font-style:normal;font-size:20px}
+.cal-none{font-size:14px;padding:4px 0}
 </style>
