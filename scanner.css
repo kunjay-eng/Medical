@@ -98,7 +98,7 @@ video{
 
     height:3px;
 
-    background:#2DD4BF; /* ปรับให้ตรงธีมหลัก (เดิม #00ff80) */
+    background:#7c6be8; /* ปรับให้ตรงธีมหลัก (เดิม #00ff80) */
 
     border-radius:10px;
 
@@ -257,3 +257,9 @@ video{
     pointer-events:none;
 
 }
+
+/* v1.194 Aurora Care */
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+#toolbar button{background:rgba(255,255,255,.85);color:#14233b;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px -8px rgba(37,99,201,.6)}
+#toolbar button:active{transform:scale(.95)}
+.dr{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(1.5px 1.5px 0 rgba(45,212,191,.4))}

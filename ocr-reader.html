@@ -9,7 +9,7 @@
   /* ธีม Smart & Calming Health (v2 theme) — เดิมเป็นโทนส้ม/ครีมของต้นแบบอื่น เปลี่ยนให้ตรงกับธีมหลักของแอป */
   :root{
     --bg:#FAF8F5; --card:#FFFFFF; --line:#E8EEF0; --ink:#1E293B; --ink-soft:#64748B;
-    --accent:#2563c9; --mint:#2563c9; --danger:#F43F5E; --radius:16px;
+    --accent:#2563EB; --mint:#2563EB; --danger:#F43F5E; --radius:16px;
   }
   *{box-sizing:border-box;}
   html,body{ overscroll-behavior-y: contain; } /* กันดึงหน้าจอลงแล้วเบราว์เซอร์ auto-refresh ทั้งหน้า */
@@ -96,7 +96,17 @@
   .pg-bar span{position:absolute; top:0; bottom:0; left:-35%; width:35%; background:var(--accent); border-radius:99px; animation:pgslide 1.4s ease-in-out infinite;}
   .pg-bar.done span{animation:none; left:0; width:100%; background:#059669;}
   @keyframes pgslide{0%{left:-35%;}100%{left:100%;}}
+
+  /* v1.194 Aurora Care */
+  :root{--bg:#f1f7fb;--card:#fff;--line:#dbe6f2;--ink:#14233b;--ink-soft:#56677f;--accent:#2563c9;--mint:#0b7f73;--danger:#c7363b;--radius:20px;--shadow:0 2px 4px rgba(20,35,59,.08),0 14px 30px -12px rgba(37,99,201,.3)}
+  html.dark{color-scheme:dark;--bg:#0d1830;--card:#172544;--line:#2a3b63;--ink:#eef4ff;--ink-soft:#a9b9d6;--accent:#4f8ae8}
+  body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+  .card{border:0;box-shadow:var(--shadow)}.btn{border-radius:999px;min-height:48px}.btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(120deg,#0b7f73,#2563c9)}
+  input,select,textarea{border-radius:14px!important}
+  .dr{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(1.5px 1.5px 0 rgba(45,212,191,.4))}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -979,5 +989,6 @@ function sendResult_(payload){
 }
 </script>
 
+<script src="icons.js?v=1.194"></script>
 </body>
 </html>
