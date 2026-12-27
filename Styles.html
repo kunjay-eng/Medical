@@ -10,7 +10,7 @@
    หมายเหตุสำคัญ: ตั้งใจ "คงชื่อ class/id เดิมทั้งหมด" ไว้ แล้วแก้แค่ค่าสี/ฟอนต์/ระยะ
    เพื่อไม่ให้กระทบโค้ด render ใน Client.html เลยแม้แต่บรรทัดเดียว (ปลอดภัยต่อการดีพลอย)
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;700&family=Prompt:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
 
@@ -2145,4 +2145,22 @@ html.dark .timeline-item .timeline-dot{background:#172544!important}
 html.dark .timeline-item .timeline-content{background:#172544!important}
 html.dark .blog{background:#172544!important}
 html.dark .blog mark{background:#172544!important}
+</style>
+<style>
+/* v1.195: ปฏิทินตามธีมตัวอย่าง Aurora Care */
+.cal-panel,.cal-panel button,.cal-panel select{font-family:'IBM Plex Sans Thai',system-ui,sans-serif!important}
+.cal-select{border:0!important;background:transparent!important;font-size:18px!important;font-weight:700!important;padding:4px!important}
+.cal-nav{width:44px;height:44px;border-radius:50%!important;background:var(--white)!important;box-shadow:var(--shadow)}
+.cal-weekdays{font-size:13px!important;font-weight:700;gap:5px}.cal-grid{gap:5px!important}
+.cal-panel .cal-cell{aspect-ratio:auto!important;min-height:46px;padding:0;border-radius:14px!important;font-size:13.333px!important;font-weight:500!important;background:rgba(37,99,201,.07)!important;color:var(--text-main)!important;box-shadow:none!important;cursor:pointer!important}
+.cal-panel .cal-cell.is-today{box-shadow:inset 0 0 0 1.5px #2563c9!important}
+.cal-panel .cal-cell.sel{background:linear-gradient(120deg,#0b7f73,#2563c9 60%,#7c6be8)!important;color:#fff!important}
+html.dark .cal-panel .cal-cell:not(.sel){background:rgba(110,168,255,.12)!important}
+.cal-bars{bottom:5px!important}.cal-bars i{width:16px!important}
+.cal-panel .sel .cal-bars i{background:#fff!important}
+.cal-legend .lg{width:14px!important;height:5px!important;border:0!important;vertical-align:2px!important}
+.cal-legend .a{background:#2563c9}.cal-legend .t{background:#7c6be8}.cal-legend .z{background:#b45309}
+.cal-legend-wrap{border-top:0!important}
+.cal-day{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:15px;min-height:44px}
+.cal-day button{flex:none;min-height:44px;border:0;border-radius:999px;padding:6px 14px;font-weight:700;background:var(--white);color:var(--text-main);box-shadow:var(--shadow)}
 </style>
